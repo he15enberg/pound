@@ -1,0 +1,33 @@
+{
+  "chest": ["Clavicular head of pectoralis major muscle", "Sternocostal head of pectoralis major muscle"],
+  "shoulders": ["Acromial part of deltoid muscle", "Clavicular part of deltoid muscle", "Scapular spinal part of deltoid muscle"],
+  "biceps": ["Long head of biceps brachii", "Short head of biceps brachii", "Brachialis muscle"],
+  "triceps": ["Lateral head of triceps brachii", "Long head of triceps brachii", "Medial head of triceps brachii"],
+  "forearms": [
+    "Brachioradialis muscle",
+    "Flexor carpi radialis",
+    "Humeral head of flexor carpi ulnaris",
+    "Ulnar head of flexor carpi ulnaris",
+    "Palmaris longus muscle",
+    "Superficial head of pronator teres",
+    "Deep head of pronator teres",
+    "Extensor carpi radialis longus",
+    "Extensor carpi radialis brevis",
+    "Humeral head of extensor carpi ulnaris",
+    "Ulnar head of extensor carpi ulnaris",
+    "Extensor digitorum",
+    "Supinator"
+  ],
+  "abdominals": ["Rectus abdominis muscle", "External abdominal oblique muscle", "Internal abdominal oblique muscle"],
+  "lower back": ["Quadratus lumborum muscle", "Iliocostalis lumborum muscle", "Iliocostalis thoracis muscle", "Longissimus thoracis muscle"],
+  "middle back": ["Rhomboid major muscle", "Rhomboid minor muscle"],
+  "traps": ["Ascending part of trapezius muscle", "Descending part of trapezius muscle", "Transverse part of trapezius muscle"],
+  "lats": ["Latissimus dorsi muscle", "Teres major muscle"],
+  "glutes": ["Gluteus maximus muscle", "Gluteus medius muscle", "Gluteus minimus muscle"],
+  "quadriceps": ["Rectus femoris muscle", "Vastus lateralis muscle", "Vastus medialis muscle", "Vastus intermedius muscle"],
+  "hamstrings": ["Long head of biceps femoris", "Short head of biceps femoris", "Semitendinosus muscle", "Semimembranosus muscle"],
+  "adductors": ["Adductor brevis", "Adductor longus", "Adductor magnus", "(Adductor minimus)", "Gracilis muscle"],
+  "abductors": ["Tensor fasciae latae"],
+  "calves": ["Lateral head of gastrocnemius", "Medial head of gastrocnemius", "Soleus muscle"],
+  "neck": ["Sternocleidomastoid muscle", "Splenius capitis muscle"]
+}
