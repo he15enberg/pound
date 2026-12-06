@@ -17,5 +17,6 @@ Future<void> main() async {
     AppLogger.error('App initialization failed', e, st);
   }
 
-  runApp(const App());
+  // Heavier start-up work runs behind the intro instead of in front of it.
+  runApp(App(ready: AppBootstrap.warmUp()));
 }

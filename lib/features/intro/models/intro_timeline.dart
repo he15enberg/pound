@@ -10,8 +10,14 @@ import '../../../common/widgets/brand/pound_mark.dart';
 /// Every row of the kit's timeline is one call to [_seg] with the same start, duration and curve,
 /// so the two can be compared line by line.
 abstract final class IntroTimeline {
-  /// Total length.
+  /// Total length, in kit time.
   static const totalMs = 1620;
+
+  /// Played this much slower than the kit (kit ms × slowdown = real ms).
+  static const slowdown = 1.35;
+
+  /// If start-up isn't finished by here (just before the blast), the intro holds on the logo.
+  static const holdMs = 720;
 
   /// Haptic moments.
   static const slamMs = 290;

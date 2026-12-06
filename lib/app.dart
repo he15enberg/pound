@@ -8,7 +8,10 @@ import 'utils/constants/text_strings.dart';
 import 'utils/theme/theme.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, this.ready});
+
+  /// Start-up work the intro waits for before revealing the app.
+  final Future<void>? ready;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,6 @@ class App extends StatelessWidget {
     theme: AppTheme.lightTheme,
     darkTheme: AppTheme.darkTheme,
     debugShowCheckedModeBanner: false,
-    home: const IntroGate(child: NavigationMenu()),
+    home: IntroGate(ready: ready, child: const NavigationMenu()),
   );
 }

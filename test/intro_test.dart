@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pound/features/intro/models/intro_timeline.dart';
@@ -51,11 +53,11 @@ void main() {
   });
 
   group('IntroGate', () {
-    Widget app({bool reduce = false}) => MaterialApp(
+    Widget app({bool reduce = false, Future<void>? ready}) => MaterialApp(
       theme: AppTheme.darkTheme,
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: reduce, size: const Size(400, 800)),
-        child: const IntroGate(child: Text('home')),
+        child: IntroGate(ready: ready, child: const Text('home')),
       ),
     );
 
@@ -64,7 +66,7 @@ void main() {
     testWidgets('plays once, then shows only the app', (tester) async {
       await tester.pumpWidget(app());
       expect(find.text('pound'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1700));
+      await tester.pump(const Duration(milliseconds: 2300)); // 1620 ms × 1.35
       await tester.pump();
       expect(find.text('pound'), findsNothing);
       expect(find.text('home'), findsOneWidget);
@@ -72,6 +74,36 @@ void main() {
       // a rebuild (e.g. theme change) doesn't replay it
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(app());
+      expect(find.text('pound'), findsNothing);
+    });
+
+    testWidgets('holds on the logo until start-up is ready', (tester) async {
+      final ready = Completer<void>();
+      await tester.pumpWidget(app(ready: ready.future));
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('pound'), findsOneWidget); // still holding
+
+      // a tap while holding finishes as soon as it's ready
+      await tester.tap(find.byType(IntroGate));
+      await tester.pump();
+      expect(find.text('pound'), findsOneWidget);
+
+      ready.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('pound'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('resumes when ready arrives during the hold', (tester) async {
+      final ready = Completer<void>();
+      await tester.pumpWidget(app(ready: ready.future));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('pound'), findsOneWidget);
+      ready.complete();
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100)); // rest of the timeline, frame by frame
+      }
       expect(find.text('pound'), findsNothing);
     });
 
@@ -86,7 +118,7 @@ void main() {
 
     testWidgets('reduced motion: short fade', (tester) async {
       await tester.pumpWidget(app(reduce: true));
-      await tester.pump(const Duration(milliseconds: 750));
+      await tester.pump(const Duration(milliseconds: 950));
       await tester.pump();
       expect(find.text('home'), findsOneWidget);
       expect(find.text('pound'), findsNothing);

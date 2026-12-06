@@ -11,9 +11,12 @@ import '../models/intro_timeline.dart';
 /// The real app is built underneath from the first frame and revealed through a growing circle,
 /// so there's no route change and no jump. Tap to skip. With "remove animations" on, the mark just fades.
 class IntroGate extends StatefulWidget {
-  const IntroGate({super.key, required this.child});
+  const IntroGate({super.key, required this.child, this.ready});
 
   final Widget child;
+
+  /// The app is revealed only after this completes; until then the intro holds on the logo.
+  final Future<void>? ready;
 
   /// Set once the intro has run in this process (hot restart / theme rebuilds don't replay it).
   static bool _played = false;
@@ -29,7 +32,11 @@ class IntroGate extends StatefulWidget {
 class _IntroGateState extends State<IntroGate> with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   bool _showing = !IntroGate._played;
+  bool _started = false;
   bool _reduced = false;
+  bool _isReady = false;
+  bool _held = false;
+  bool _skipWhenReady = false;
   final _haptics = <int>{};
 
   @override
@@ -38,31 +45,59 @@ class _IntroGateState extends State<IntroGate> with SingleTickerProviderStateMix
     _c =
         AnimationController(
             vsync: this,
-            duration: const Duration(milliseconds: IntroTimeline.totalMs),
+            duration: Duration(milliseconds: (IntroTimeline.totalMs * IntroTimeline.slowdown).round()),
           )
           ..addListener(_tick)
           ..addStatusListener((s) {
-            if (s == AnimationStatus.completed) _finish();
+            if (s == AnimationStatus.completed && _isReady) _finish();
           });
+    final ready = widget.ready;
+    if (ready == null) {
+      _isReady = true;
+    } else {
+      ready.whenComplete(_onReady);
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_showing || _c.isAnimating || _c.isCompleted) return;
+    if (!_showing || _started) return;
+    _started = true;
     IntroGate._played = true;
     _reduced = MediaQuery.disableAnimationsOf(context);
-    if (_reduced) _c.duration = const Duration(milliseconds: 700);
+    if (_reduced) _c.duration = const Duration(milliseconds: 900);
     _c.forward();
   }
 
+  void _onReady() {
+    if (!mounted) return;
+    _isReady = true;
+    if (_skipWhenReady) return _finish();
+    if (_held) {
+      _held = false;
+      _c.forward();
+    }
+  }
+
   void _tick() {
-    if (_reduced) return;
     final t = _c.value * IntroTimeline.totalMs;
+    // Hold on the logo until start-up work is done.
+    final holdAt = _reduced ? IntroTimeline.totalMs / 2 : IntroTimeline.holdMs;
+    if (!_isReady && !_held && t >= holdAt) {
+      // Setting the value stops the controller, even if a long frame already carried it past the hold.
+      _held = true;
+      _c.value = holdAt / IntroTimeline.totalMs;
+      return;
+    }
+    if (_reduced) return;
     if (t >= IntroTimeline.slamMs && _haptics.add(IntroTimeline.slamMs)) HapticFeedback.heavyImpact();
     if (t >= IntroTimeline.blastMs && _haptics.add(IntroTimeline.blastMs)) HapticFeedback.lightImpact();
     if (IntroTimeline.done(t)) _finish();
   }
+
+  /// Tap: finish now, or as soon as start-up is done.
+  void _skip() => _isReady ? _finish() : _skipWhenReady = true;
 
   void _finish() {
     if (!_showing || !mounted) return;
@@ -87,7 +122,7 @@ class _IntroGateState extends State<IntroGate> with SingleTickerProviderStateMix
             type: MaterialType.transparency,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: _finish,
+              onTap: _skip,
               child: AnimatedBuilder(
                 animation: _c,
                 builder: (context, _) =>

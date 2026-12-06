@@ -7,22 +7,31 @@ import 'data/repositories/routine_repository.dart';
 import 'data/repositories/session_repository.dart';
 import 'data/repositories/settings_repository.dart';
 import 'data/services/settings_service.dart';
+import 'utils/logging/logger.dart';
 
-/// Opens the database and registers the app-wide services, in dependency order.
+/// App startup, in two parts so the intro can start as early as possible.
 abstract final class AppBootstrap {
+  /// Must finish before the first frame: opens the database, registers repositories, loads settings
+  /// (the theme depends on them). Fast: no big reads.
   static Future<void> init() async {
     final db = PoundDatabase.open();
-    final exercises = ExerciseRepository(db);
     Get
       ..put<PoundDatabase>(db, permanent: true)
-      ..put(exercises, permanent: true)
+      ..put(ExerciseRepository(db), permanent: true)
       ..put(RoutineRepository(db), permanent: true)
       ..put(PlanRepository(db), permanent: true)
       ..put(SessionRepository(db), permanent: true);
     final settings = await SettingsService(SettingsRepository(db)).load();
     Get.put(settings, permanent: true);
+  }
 
-    // Fill the exercise library on first launch; every screen can assume it's ready.
-    await exercises.ensureSeeded();
+  /// Runs while the intro plays: fills the exercise library on first launch and warms its cache.
+  /// Never throws; the intro waits for it before revealing the app.
+  static Future<void> warmUp() async {
+    try {
+      await Get.find<ExerciseRepository>().all();
+    } catch (e, st) {
+      AppLogger.error('Warm-up failed', e, st);
+    }
   }
 }

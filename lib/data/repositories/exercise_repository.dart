@@ -11,8 +11,12 @@ class ExerciseRepository {
 
   final PoundDatabase _db;
 
-  /// Fills the exercise table from the bundled JSON on first launch. No-op once seeded.
-  Future<void> ensureSeeded() async {
+  Future<void>? _seeding;
+
+  /// Fills the exercise table from the bundled JSON on first launch. No-op once seeded; safe to call often.
+  Future<void> ensureSeeded() => _seeding ??= _seed();
+
+  Future<void> _seed() async {
     if (await _db.exercisesDao.count() > 0) return;
     final raw = await rootBundle.loadString(AppAssets.exercisesJson);
     final list = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
@@ -22,7 +26,10 @@ class ExerciseRepository {
   List<Exercise>? _all;
 
   /// The whole library (about 1,500), sorted by name. Loaded once and kept in memory.
-  Future<List<Exercise>> all() async => _all ??= (await _db.exercisesDao.all()).map(Exercise.fromRow).toList();
+  Future<List<Exercise>> all() async {
+    await ensureSeeded();
+    return _all ??= (await _db.exercisesDao.all()).map(Exercise.fromRow).toList();
+  }
 
   /// Exercises by id, in the order given (unknown ids are skipped).
   Future<List<Exercise>> byIds(List<String> ids) async {
