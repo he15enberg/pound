@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/p_appbar.dart';
+import '../../../common/widgets/brand/pound_lockup.dart';
 import '../../../common/widgets/p_section_card.dart';
 import '../../../common/widgets/text/p_section_heading.dart';
 import '../../../core/theme/p_tokens.dart';
@@ -46,12 +47,11 @@ class SettingsScreen extends StatelessWidget {
               );
             }),
           ),
-          const SizedBox(height: PSpacing.section),
+          const SizedBox(height: PSpacing.section * 1.5),
+          const Center(child: PoundLockup(height: 28)),
+          const SizedBox(height: PSpacing.md),
           Center(
-            child: Text(
-              '${AppTexts.appName} · ${AppTexts.tagline}',
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(color: p.textFaint),
-            ),
+            child: Text(AppTexts.tagline, style: Theme.of(context).textTheme.bodySmall!.copyWith(color: p.textFaint)),
           ),
           const SizedBox(height: PSpacing.section),
         ],

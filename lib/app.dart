@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'data/services/settings_service.dart';
+import 'features/intro/widgets/intro_gate.dart';
 import 'navigation_menu.dart';
 import 'utils/constants/text_strings.dart';
 import 'utils/theme/theme.dart';
@@ -29,6 +30,6 @@ class App extends StatelessWidget {
     theme: AppTheme.lightTheme,
     darkTheme: AppTheme.darkTheme,
     debugShowCheckedModeBanner: false,
-    home: const NavigationMenu(),
+    home: const IntroGate(child: NavigationMenu()),
   );
 }

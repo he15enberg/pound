@@ -1,0 +1,12 @@
+# Generate with: dart run flutter_native_splash:create
+# Plain background with no logo: the Flutter intro (features/intro) draws the mark, so there's no jump.
+flutter_native_splash:
+  color: "#FFFFFF"
+  color_dark: "#0A0A0A"
+  android_12:
+    image: assets/branding/splash_blank.png
+    color: "#FFFFFF"
+    color_dark: "#0A0A0A"
+    icon_background_color: "#FFFFFF"
+    icon_background_color_dark: "#0A0A0A"
+  web: false
