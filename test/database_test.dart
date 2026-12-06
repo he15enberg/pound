@@ -56,6 +56,37 @@ void main() {
     expect(await plan.routineFor(DateTime.friday), isNull);
   });
 
+  test('routine summaries: counts, muscles, estimate, live updates', () async {
+    final routines = RoutineRepository(db);
+    final stream = routines.watchSummaries();
+    expect(await stream.first, isEmpty);
+    final id = await routines.save(
+      name: 'Push',
+      items: const [
+        RoutineItem(exerciseId: 'bench', targetSets: 4, restSeconds: 90),
+        RoutineItem(exerciseId: 'bench', targetSets: 3, restSeconds: 60),
+      ],
+    );
+    final s = (await stream.first).single;
+    expect(s.id, id);
+    expect(s.exerciseCount, 2);
+    expect(s.setCount, 7);
+    expect(s.muscles.first.id, 'chest');
+    expect(s.exerciseNames, ['bench press', 'bench press']);
+    // 7 sets * 40 s + rests (3*90 + 2*60) + 2 * 60 s changeover = 790 s ≈ 13 min -> 15
+    expect(s.estimatedMinutes, 15);
+
+    // editing replaces the exercise list
+    await routines.save(
+      id: id,
+      name: 'Push A',
+      items: const [RoutineItem(exerciseId: 'bench')],
+    );
+    final edited = (await stream.first).single;
+    expect(edited.name, 'Push A');
+    expect(edited.exerciseCount, 1);
+  });
+
   test('sessions, sets and last time', () async {
     final sessions = SessionRepository(db);
     final s1 = await sessions.start(name: 'Push');

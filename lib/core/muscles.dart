@@ -79,3 +79,25 @@ enum MuscleId {
     return null;
   }
 }
+
+/// Coarse muscle groups for filters and summaries.
+enum MuscleGroup {
+  chest('Chest', {MuscleId.chest}),
+  back('Back', {MuscleId.lats, MuscleId.middleBack, MuscleId.lowerBack, MuscleId.traps}),
+  shoulders('Shoulders', {MuscleId.shoulders}),
+  arms('Arms', {MuscleId.biceps, MuscleId.triceps, MuscleId.forearms}),
+  legs('Legs', {
+    MuscleId.quadriceps,
+    MuscleId.hamstrings,
+    MuscleId.glutes,
+    MuscleId.calves,
+    MuscleId.adductors,
+    MuscleId.abductors,
+  }),
+  core('Core', {MuscleId.abdominals});
+
+  const MuscleGroup(this.label, this.muscles);
+
+  final String label;
+  final Set<MuscleId> muscles;
+}

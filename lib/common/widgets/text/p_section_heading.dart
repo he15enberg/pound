@@ -21,7 +21,7 @@ class PSectionHeading extends StatelessWidget {
           if (actionLabel != null)
             GestureDetector(
               onTap: onAction,
-              child: PLabel(actionLabel!, color: context.p.text),
+              child: PLabel(actionLabel!, color: onAction == null ? null : context.p.text),
             ),
         ],
       ),

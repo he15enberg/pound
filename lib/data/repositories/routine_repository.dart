@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:uuid/uuid.dart';
 
+import '../../core/muscles.dart';
 import '../db/app_database.dart';
+import '../models/routine_summary.dart';
 
 /// One exercise slot when saving a routine.
 class RoutineItem {
@@ -27,6 +29,35 @@ class RoutineRepository {
   static const _uuid = Uuid();
 
   Stream<List<RoutineRow>> watchAll() => _db.routinesDao.watchAll();
+
+  /// Routines for lists, oldest first, with counts, muscles and a time estimate.
+  Stream<List<RoutineSummary>> watchSummaries() => _db.routinesDao.watchAllWithItems().map(
+    (list) => [
+      for (final (r, items) in list)
+        RoutineSummary(
+          id: r.id,
+          name: r.name,
+          exerciseCount: items.length,
+          setCount: items.fold(0, (n, it) => n + it.$1.targetSets),
+          muscles: _rankMuscles(items.map((it) => it.$2)),
+          estimatedMinutes: RoutineMath.estimateMinutes(
+            items.map((it) => (sets: it.$1.targetSets, restSeconds: it.$1.restSeconds)),
+          ),
+          exerciseNames: [for (final it in items) it.$2.name],
+        ),
+    ],
+  );
+
+  static List<MuscleId> _rankMuscles(Iterable<ExerciseRow> exercises) {
+    final counts = <MuscleId, int>{};
+    for (final e in exercises) {
+      for (final id in e.targetMuscles) {
+        final m = MuscleId.fromId(id);
+        if (m != null) counts[m] = (counts[m] ?? 0) + 1;
+      }
+    }
+    return (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).map((e) => e.key).toList();
+  }
 
   Future<RoutineRow?> byId(String id) => _db.routinesDao.byId(id);
 

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 import 'core/theme/p_tokens.dart';
+import 'features/plan/controllers/plan_controller.dart';
 import 'features/plan/screens/plan_screen.dart';
 import 'features/progress/screens/progress_screen.dart';
 import 'features/settings/controllers/settings_controller.dart';
@@ -82,6 +83,7 @@ class NavigationController extends GetxController {
   void onInit() {
     super.onInit();
     Get.put(SettingsController());
+    Get.put(PlanController());
   }
 
   final screens = const [TodayScreen(), PlanScreen(), ProgressScreen(), SettingsScreen()];

@@ -63,5 +63,40 @@ class Formatters {
   /// "Mon, 12 Mar".
   static String dayMonth(DateTime d) => DateFormat('EEE, d MMM').format(d);
 
+  static const _small = {'a', 'an', 'and', 'of', 'on', 'to', 'with', 'in', 'or', 'the', 'at', 'for', 'by'};
+
+  /// "barbell bench press (on bench)" -> "Barbell Bench Press (on Bench)".
+  static String titleCase(String s) {
+    final words = s.split(' ');
+    return [
+      for (final (i, w) in words.indexed)
+        if (w.isEmpty)
+          w
+        else if (i > 0 && _small.contains(w.replaceAll(RegExp(r'[()]'), '')))
+          w
+        else if (w.startsWith('('))
+          '(${w.length > 1 ? w[1].toUpperCase() + w.substring(2) : ''}'
+        else
+          w[0].toUpperCase() + w.substring(1),
+    ].join(' ');
+  }
+
+  /// Rest length: 90 -> "1:30", 45 -> "0:45", 120 -> "2:00".
+  static String rest(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+  /// Muscles as a short list: "Chest, Triceps +2".
+  static String shortList(List<String> items, {int max = 2}) {
+    if (items.isEmpty) return '';
+    if (items.length <= max) return items.join(', ');
+    return '${items.take(max).join(', ')} +${items.length - max}';
+  }
+
+  /// Weight for inputs and targets: "60", "62.5", or "—" for none/bodyweight.
+  static String targetWeight(double? kg, WeightUnit unit) =>
+      (kg == null || kg <= 0) ? '—' : weight(kg, unit, withUnit: false);
+
+  /// Step for weight steppers: 2.5 kg or 5 lb (in kg).
+  static double weightStepKg(WeightUnit unit) => unit == WeightUnit.lb ? 5 / AppConstants.lbPerKg : 2.5;
+
   static String _trim(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 }

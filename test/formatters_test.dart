@@ -33,6 +33,20 @@ void main() {
       expect(Formatters.relativeDay(DateTime(2026, 3, 12), now: now), '12 Mar');
     });
 
+    test('title case', () {
+      expect(Formatters.titleCase('barbell bench press'), 'Barbell Bench Press');
+      expect(Formatters.titleCase('cable incline fly (on stability ball)'), 'Cable Incline Fly (on Stability Ball)');
+      expect(Formatters.titleCase('push-up to side plank'), 'Push-up to Side Plank');
+    });
+
+    test('rest, short list, target weight', () {
+      expect(Formatters.rest(90), '1:30');
+      expect(Formatters.rest(45), '0:45');
+      expect(Formatters.shortList(['Chest', 'Triceps', 'Shoulders']), 'Chest, Triceps +1');
+      expect(Formatters.targetWeight(null, WeightUnit.kg), '—');
+      expect(Formatters.targetWeight(62.5, WeightUnit.kg), '62.5');
+    });
+
     test('weekday names', () {
       expect(Formatters.weekdayShort(DateTime.monday), 'Mon');
       expect(Formatters.weekdayLong(DateTime.sunday), 'Sunday');

@@ -19,7 +19,16 @@ class ExerciseRepository {
     await _db.exercisesDao.insertAll([for (final j in list) Exercise.fromSeedJson(j).toCompanion()]);
   }
 
-  Future<List<Exercise>> all() async => (await _db.exercisesDao.all()).map(Exercise.fromRow).toList();
+  List<Exercise>? _all;
+
+  /// The whole library (about 1,500), sorted by name. Loaded once and kept in memory.
+  Future<List<Exercise>> all() async => _all ??= (await _db.exercisesDao.all()).map(Exercise.fromRow).toList();
+
+  /// Exercises by id, in the order given (unknown ids are skipped).
+  Future<List<Exercise>> byIds(List<String> ids) async {
+    final map = {for (final e in await all()) e.id: e};
+    return [for (final id in ids) ?map[id]];
+  }
 
   Future<List<Exercise>> search(String query) async =>
       (await _db.exercisesDao.search(query)).map(Exercise.fromRow).toList();
