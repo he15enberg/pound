@@ -15,6 +15,9 @@ enum PButtonKind {
 
   /// Red outline, for delete/discard.
   danger,
+
+  /// Solid red, for the confirm button of a destructive question.
+  dangerSolid,
 }
 
 /// App button. Styles come from the theme; this picks the kind and handles icon + full width.
@@ -75,6 +78,17 @@ class PButton extends StatelessWidget {
       PButtonKind.ghost => TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(minimumSize: size, padding: pad, textStyle: text),
+        child: child,
+      ),
+      PButtonKind.dangerSolid => FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          minimumSize: size,
+          padding: pad,
+          textStyle: text,
+          backgroundColor: p.danger,
+          foregroundColor: Colors.white,
+        ),
         child: child,
       ),
       PButtonKind.danger => OutlinedButton(

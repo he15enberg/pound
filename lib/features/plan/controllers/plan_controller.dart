@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../common/widgets/dialogs/p_dialogs.dart';
 import '../../../common/widgets/p_week_strip.dart';
@@ -151,6 +152,7 @@ class PlanController extends GetxController {
           'Adds ${program.routines.length} routines and sets your week to them. '
           'Your existing routines are kept.',
       confirmLabel: 'Use program',
+      icon: Iconsax.calendar_tick,
     );
     if (!ok) return;
     await applyProgramNow(program);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../common/widgets/button/p_button.dart';
@@ -360,9 +361,10 @@ class WorkoutController extends GetxController {
       final ok = await PDialogs.confirm(
         title: 'No sets logged',
         message: 'Tick at least one set to save this workout. Discard it instead?',
-        confirmLabel: 'Discard',
+        confirmLabel: 'Discard workout',
         cancelLabel: 'Keep going',
         destructive: true,
+        icon: Iconsax.warning_2,
       );
       if (ok) await discard(confirm: false);
       return;
@@ -374,8 +376,9 @@ class WorkoutController extends GetxController {
         message: open == 0
             ? 'All $done sets logged. Nice work.'
             : '$open set${open == 1 ? '' : 's'} not ticked. Unticked sets won\'t be saved.',
-        confirmLabel: 'Finish',
+        confirmLabel: 'Finish workout',
         cancelLabel: 'Keep going',
+        icon: Iconsax.tick_circle,
       );
       if (!ok) return;
     }
@@ -398,7 +401,7 @@ class WorkoutController extends GetxController {
       final ok = await PDialogs.confirm(
         title: 'Discard workout?',
         message: 'All sets in this workout will be deleted.',
-        confirmLabel: 'Discard',
+        confirmLabel: 'Discard workout',
         cancelLabel: 'Keep going',
         destructive: true,
       );
