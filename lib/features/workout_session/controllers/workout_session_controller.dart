@@ -15,8 +15,13 @@ class WorkoutSessionController extends GetxController {
 
   final String routineName;
   final List<String> exerciseIds;
+  final String? resumeSessionId;
 
-  WorkoutSessionController({required this.routineName, required this.exerciseIds});
+  WorkoutSessionController({
+    required this.routineName,
+    required this.exerciseIds,
+    this.resumeSessionId,
+  });
 
   String? sessionId;
   final exercises = <Exercise>[].obs;
@@ -37,15 +42,26 @@ class WorkoutSessionController extends GetxController {
   }
 
   Future<void> _bootstrap() async {
-    final session = await _sessionRepo.startSession(name: routineName);
-    sessionId = session.id;
+    if (resumeSessionId != null) {
+      sessionId = resumeSessionId;
+    } else {
+      final session = await _sessionRepo.startSession(name: routineName);
+      sessionId = session.id;
+    }
 
     for (final id in exerciseIds) {
       final exercise = await _exerciseRepo.byId(id);
       if (exercise == null) continue;
       exercises.add(exercise);
       setsByExercise[exercise.id] = <SetEntry>[].obs;
-      await _seedSetsFor(exercise);
+
+      final existing =
+          resumeSessionId == null ? <SetEntry>[] : await _sessionRepo.setsForSession(sessionId!, exercise.id);
+      if (existing.isNotEmpty) {
+        setsByExercise[exercise.id]!.addAll(existing);
+      } else {
+        await _seedSetsFor(exercise);
+      }
     }
     isLoading.value = false;
   }

@@ -85,6 +85,34 @@ class SessionRepository {
     return SetEntry.fromMap(rows.first);
   }
 
+  /// The most recent unfinished session, if any — what the nav shell's
+  /// raised center button uses to decide Start vs. Resume state.
+  Future<WorkoutSession?> activeSession() async {
+    final db = await _db.database;
+    final rows = await db.query(
+      'workout_sessions',
+      where: 'finished_at IS NULL',
+      orderBy: 'started_at DESC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return WorkoutSession.fromMap(rows.first);
+  }
+
+  /// Distinct exercise ids already logged for a session, in first-logged
+  /// order — used to resume a freestyle session that has no routine id.
+  Future<List<String>> exerciseIdsForSession(String sessionId) async {
+    final db = await _db.database;
+    final rows = await db.rawQuery('''
+      SELECT exercise_id, MIN(rowid) AS first_row
+      FROM session_sets
+      WHERE session_id = ?
+      GROUP BY exercise_id
+      ORDER BY first_row ASC
+    ''', [sessionId]);
+    return rows.map((r) => r['exercise_id'] as String).toList();
+  }
+
   Future<List<WorkoutSession>> history() async {
     final db = await _db.database;
     final rows = await db.query(

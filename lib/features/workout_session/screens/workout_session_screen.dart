@@ -4,29 +4,44 @@ import 'package:pound/common/widgets/chips/muscle_chip.dart';
 import 'package:pound/common/widgets/timer/rest_timer_ring.dart';
 import 'package:pound/features/workout_session/controllers/workout_session_controller.dart';
 import 'package:pound/features/workout_session/screens/widgets/set_row.dart';
+import 'package:pound/navigation_menu.dart';
 
 class WorkoutSessionScreen extends StatelessWidget {
   final String routineName;
   final List<String> exerciseIds;
+  final String? resumeSessionId;
 
   const WorkoutSessionScreen({
     super.key,
     required this.routineName,
     required this.exerciseIds,
+    this.resumeSessionId,
   });
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(
-      WorkoutSessionController(routineName: routineName, exerciseIds: exerciseIds),
+      WorkoutSessionController(
+        routineName: routineName,
+        exerciseIds: exerciseIds,
+        resumeSessionId: resumeSessionId,
+      ),
     );
+    if (Get.isRegistered<NavigationController>()) {
+      Get.find<NavigationController>().refreshActiveSession();
+    }
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final confirmed = await _confirmDiscard(context);
-        if (confirmed && context.mounted) Navigator.of(context).pop();
+        if (confirmed && context.mounted) {
+          if (Get.isRegistered<NavigationController>()) {
+            Get.find<NavigationController>().refreshActiveSession();
+          }
+          Navigator.of(context).pop();
+        }
       },
       child: Scaffold(
         appBar: AppBar(
@@ -35,6 +50,9 @@ class WorkoutSessionScreen extends StatelessWidget {
             TextButton(
               onPressed: () async {
                 await controller.finish();
+                if (Get.isRegistered<NavigationController>()) {
+                  Get.find<NavigationController>().refreshActiveSession();
+                }
                 if (context.mounted) Navigator.of(context).pop();
               },
               child: const Text('Finish'),
