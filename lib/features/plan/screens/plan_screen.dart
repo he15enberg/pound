@@ -10,7 +10,9 @@ import '../../../common/widgets/text/p_section_heading.dart';
 import '../../../core/theme/p_tokens.dart';
 import '../../../utils/helpers/helper_functions.dart';
 import '../../workout/controllers/workout_controller.dart';
+import '../../../data/programs/programs.dart';
 import '../controllers/plan_controller.dart';
+import '../widgets/program_card.dart';
 import '../widgets/plan_day_row.dart';
 import '../widgets/routine_card.dart';
 
@@ -73,6 +75,8 @@ class PlanScreen extends StatelessWidget {
                     onStart: () => WorkoutController.instance.start(routineId: r.id),
                   ),
                 ),
+            const PSectionHeading(title: 'Programs'),
+            for (final program in Programs.all) ProgramCard(program: program, onUse: () => c.applyProgram(program)),
           ],
         );
       }),

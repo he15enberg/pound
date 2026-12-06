@@ -7,6 +7,7 @@ import '../../../common/widgets/p_week_strip.dart';
 import '../../../common/widgets/loaders.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/models/routine_summary.dart';
+import '../../../data/programs/programs.dart';
 import '../../../data/repositories/plan_repository.dart';
 import '../../../data/repositories/routine_repository.dart';
 import '../../../data/repositories/session_repository.dart';
@@ -140,4 +141,30 @@ class PlanController extends GetxController {
   }
 
   Future<void> editRoutine(String id) => RoutineEditorScreen.open(routineId: id);
+
+  /// Creates the program's routines and puts them on their weekdays (other days become rest).
+  /// Existing routines are kept; only the weekly plan is replaced.
+  Future<void> applyProgram(Program program) async {
+    final ok = await PDialogs.confirm(
+      title: 'Use ${program.name}?',
+      message:
+          'Adds ${program.routines.length} routines and sets your week to them. '
+          'Your existing routines are kept.',
+      confirmLabel: 'Use program',
+    );
+    if (!ok) return;
+    await applyProgramNow(program);
+    PLoaders.success(title: 'Program added', message: 'Your week is planned');
+  }
+
+  /// [applyProgram] without asking (tests).
+  Future<void> applyProgramNow(Program program) async {
+    final planned = <int, String>{};
+    for (final r in program.routines) {
+      planned[r.weekday] = await _routines.save(name: r.name, items: r.items);
+    }
+    for (var d = 1; d <= 7; d++) {
+      await _plan.setDay(d, planned[d]);
+    }
+  }
 }
