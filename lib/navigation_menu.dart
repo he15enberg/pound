@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
+import 'core/theme/p_tokens.dart';
 import 'features/plan/screens/plan_screen.dart';
 import 'features/progress/screens/progress_screen.dart';
 import 'features/settings/controllers/settings_controller.dart';
@@ -10,26 +11,62 @@ import 'features/today/screens/today_screen.dart';
 import 'utils/constants/text_strings.dart';
 
 /// Bottom tab bar: Today, Plan, Progress, Settings.
+/// Selected tab = full-strength text colour with a short bar above it; no coloured pill.
 class NavigationMenu extends StatelessWidget {
   const NavigationMenu({super.key});
+
+  static const _tabs = [
+    (Iconsax.flash_1, AppTexts.tabToday),
+    (Iconsax.calendar_1, AppTexts.tabPlan),
+    (Iconsax.chart_2, AppTexts.tabProgress),
+    (Iconsax.setting_2, AppTexts.tabSettings),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(NavigationController());
+    final p = context.p;
     return Scaffold(
       body: Obx(() => IndexedStack(index: controller.selectedIndex.value, children: controller.screens)),
-      bottomNavigationBar: Obx(
-        () => NavigationBar(
-          selectedIndex: controller.selectedIndex.value,
-          onDestinationSelected: (i) => controller.selectedIndex.value = i,
-          destinations: const [
-            NavigationDestination(icon: Icon(Iconsax.flash_1), label: AppTexts.tabToday),
-            NavigationDestination(icon: Icon(Iconsax.calendar_1), label: AppTexts.tabPlan),
-            NavigationDestination(icon: Icon(Iconsax.chart_2), label: AppTexts.tabProgress),
-            NavigationDestination(icon: Icon(Iconsax.setting_2), label: AppTexts.tabSettings),
-          ],
-        ),
-      ),
+      bottomNavigationBar: Obx(() {
+        final selected = controller.selectedIndex.value;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.border)),
+          ),
+          child: Stack(
+            children: [
+              NavigationBar(
+                selectedIndex: selected,
+                onDestinationSelected: controller.select,
+                destinations: [
+                  for (final (icon, label) in _tabs) NavigationDestination(icon: Icon(icon), label: label),
+                ],
+              ),
+              // the indicator bar above the selected tab
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: AnimatedAlign(
+                    duration: PMotion.normal,
+                    curve: PMotion.curve,
+                    alignment: Alignment(-1 + selected * 2 / (_tabs.length - 1), -1),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / _tabs.length,
+                      child: Center(
+                        child: Container(
+                          width: 18,
+                          height: 2,
+                          decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(2)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -38,6 +75,8 @@ class NavigationController extends GetxController {
   static NavigationController get instance => Get.find();
 
   final selectedIndex = 0.obs;
+
+  void select(int i) => selectedIndex.value = i;
 
   @override
   void onInit() {

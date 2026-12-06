@@ -1,60 +1,57 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/colors.dart';
+import '../../../core/theme/p_tokens.dart';
 import '../../constants/constants.dart';
-import '../../constants/sizes.dart';
 
-/// Elevated, filled, outlined and text buttons in the app's colours and font.
+/// Buttons: the main action is a solid pill in the inverse colour (white on dark, black on light);
+/// secondary is outlined; text buttons are plain. No brand colour.
 class PButtonThemes {
   PButtonThemes._();
 
   static const _label = TextStyle(fontFamily: AppConstants.fontFamily, fontSize: 15, fontWeight: FontWeight.w600);
+  static const _size = Size(64, 48);
+  static const _pad = EdgeInsets.symmetric(horizontal: 20);
 
-  static Color _primary(bool dark) => dark ? AppColors.primary : AppColors.primaryDeep;
-
-  static final _shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.buttonRadius));
-
-  static ElevatedButtonThemeData elevated({required bool dark}) => ElevatedButtonThemeData(
-    style: ElevatedButton.styleFrom(
-      elevation: 0,
-      foregroundColor: AppColors.onPrimary,
-      backgroundColor: _primary(dark),
-      disabledForegroundColor: AppColors.darkGrey,
-      disabledBackgroundColor: dark ? AppColors.darkerGrey : AppColors.buttonDisabled,
-      padding: const EdgeInsets.symmetric(vertical: AppSizes.buttonHeight, horizontal: 20),
-      textStyle: _label,
-      shape: _shape,
+  static ButtonStyle _solid(PColors p) => ButtonStyle(
+    elevation: const WidgetStatePropertyAll(0),
+    minimumSize: const WidgetStatePropertyAll(_size),
+    padding: const WidgetStatePropertyAll(_pad),
+    shape: const WidgetStatePropertyAll(StadiumBorder()),
+    textStyle: const WidgetStatePropertyAll(_label),
+    backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled) ? p.surface3 : p.inverse),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.disabled) ? p.textFaint : p.onInverse,
     ),
+    overlayColor: WidgetStatePropertyAll(p.onInverse.withValues(alpha: 0.08)),
   );
 
-  static FilledButtonThemeData filled({required bool dark}) => FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      backgroundColor: _primary(dark),
-      foregroundColor: AppColors.onPrimary,
-      disabledBackgroundColor: dark ? AppColors.darkerGrey : AppColors.buttonDisabled,
-      disabledForegroundColor: AppColors.darkGrey,
-      textStyle: _label,
-      shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-    ),
-  );
+  static ElevatedButtonThemeData elevated(PColors p) => ElevatedButtonThemeData(style: _solid(p));
 
-  static OutlinedButtonThemeData outlined({required bool dark}) => OutlinedButtonThemeData(
+  static FilledButtonThemeData filled(PColors p) => FilledButtonThemeData(style: _solid(p));
+
+  static OutlinedButtonThemeData outlined(PColors p) => OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
-      elevation: 0,
-      foregroundColor: dark ? AppColors.darkText : AppColors.lightText,
-      side: BorderSide(color: dark ? AppColors.darkerGrey : AppColors.grey),
+      minimumSize: _size,
+      padding: _pad,
+      shape: const StadiumBorder(),
       textStyle: _label,
-      padding: const EdgeInsets.symmetric(vertical: AppSizes.buttonHeight, horizontal: 20),
-      shape: _shape,
+      foregroundColor: p.text,
+      disabledForegroundColor: p.textFaint,
+      side: BorderSide(color: p.borderStrong),
     ),
   );
 
-  static TextButtonThemeData text({required bool dark}) => TextButtonThemeData(
+  static TextButtonThemeData text(PColors p) => TextButtonThemeData(
     style: TextButton.styleFrom(
-      foregroundColor: _primary(dark),
+      foregroundColor: p.text,
+      disabledForegroundColor: p.textFaint,
       textStyle: _label.copyWith(fontSize: 14),
       shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
     ),
+  );
+
+  static IconButtonThemeData icon(PColors p) => IconButtonThemeData(
+    style: IconButton.styleFrom(foregroundColor: p.text, highlightColor: p.surface2),
   );
 }

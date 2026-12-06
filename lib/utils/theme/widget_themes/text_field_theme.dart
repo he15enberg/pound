@@ -1,33 +1,34 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/colors.dart';
-import '../../constants/sizes.dart';
+import '../../../core/theme/p_tokens.dart';
 
+/// Inputs: filled with surface 2, hairline border that turns to the text colour on focus.
 class PTextFieldTheme {
   PTextFieldTheme._();
 
-  static InputDecorationTheme build({required bool dark}) {
-    final text = dark ? AppColors.darkText : AppColors.lightText;
-    final muted = dark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
-    final line = dark ? AppColors.darkerGrey : AppColors.grey;
-    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSizes.inputFieldRadius),
-      borderSide: BorderSide(width: w, color: c),
+  static InputDecorationTheme build(PColors p) {
+    OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(PRadius.sm),
+      borderSide: BorderSide(color: c, width: w),
     );
     return InputDecorationTheme(
       filled: true,
-      fillColor: dark ? AppColors.darkSurface : AppColors.lightSurface,
+      fillColor: p.surface2,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      hintStyle: TextStyle(color: p.textFaint, fontSize: 14),
+      labelStyle: TextStyle(color: p.textMuted, fontSize: 14),
+      floatingLabelStyle: TextStyle(color: p.text),
+      prefixIconColor: p.textMuted,
+      suffixIconColor: p.textMuted,
       errorMaxLines: 3,
-      prefixIconColor: muted,
-      suffixIconColor: muted,
-      labelStyle: TextStyle(fontSize: AppSizes.fontSizeMd, color: muted),
-      hintStyle: TextStyle(fontSize: AppSizes.fontSizeSm, color: muted),
-      floatingLabelStyle: TextStyle(color: text.withValues(alpha: 0.8)),
-      border: border(line),
-      enabledBorder: border(line),
-      focusedBorder: border(dark ? AppColors.primary : AppColors.primaryDeep, 1.5),
-      errorBorder: border(AppColors.warning),
-      focusedErrorBorder: border(AppColors.warning, 2),
+      errorStyle: TextStyle(color: p.danger),
+      border: b(p.border),
+      enabledBorder: b(p.border),
+      focusedBorder: b(p.text, 1.2),
+      errorBorder: b(p.danger),
+      focusedErrorBorder: b(p.danger, 1.2),
+      disabledBorder: b(p.border),
     );
   }
 }

@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/colors.dart';
+import '../../../core/theme/p_tokens.dart';
 import '../../constants/constants.dart';
-import '../../constants/sizes.dart';
 
+/// Bottom tabs: no coloured pill. Selected = full-strength text colour, others muted.
+/// The small bar above the selected tab is drawn by NavigationMenu.
 class PNavigationBarTheme {
   PNavigationBarTheme._();
 
-  static NavigationBarThemeData build({required bool dark}) {
-    final primary = dark ? AppColors.primary : AppColors.primaryDeep;
-    final muted = dark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+  static NavigationBarThemeData build(PColors p) {
     bool on(Set<WidgetState> s) => s.contains(WidgetState.selected);
     return NavigationBarThemeData(
-      height: AppSizes.navBarHeight,
+      height: 68,
       elevation: 0,
-      backgroundColor: dark ? AppColors.darkSurface : AppColors.lightSurface,
+      backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: primary.withValues(alpha: dark ? 0.18 : 0.14),
+      indicatorColor: Colors.transparent,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: on(s) ? primary : muted, size: 22)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: on(s) ? p.text : p.textFaint, size: 22)),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontFamily: AppConstants.fontFamily,
-          fontSize: 11.5,
+          fontSize: 11,
           fontWeight: on(s) ? FontWeight.w600 : FontWeight.w500,
-          color: on(s) ? primary : muted,
+          color: on(s) ? p.text : p.textFaint,
         ),
       ),
     );

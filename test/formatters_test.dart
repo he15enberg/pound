@@ -44,6 +44,12 @@ void main() {
     expect(HelperFunctions.startOfWeek(sat), DateTime(2026, 11, 30));
   });
 
+  test('ISO week number', () {
+    expect(HelperFunctions.isoWeek(DateTime(2026, 12, 6)), 49);
+    expect(HelperFunctions.isoWeek(DateTime(2026, 1, 1)), 1);
+    expect(HelperFunctions.isoWeek(DateTime(2027, 1, 1)), 53);
+  });
+
   test('theme mode mapping', () {
     expect(App.themeModeOf('dark'), ThemeMode.dark);
     expect(App.themeModeOf('light'), ThemeMode.light);

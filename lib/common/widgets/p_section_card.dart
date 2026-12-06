@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/p_tokens.dart';
 
-/// Rounded surface card used for grouped content.
+/// Rounded surface card with a hairline border. The base container of most content.
 class PSectionCard extends StatelessWidget {
   const PSectionCard({super.key, required this.child, this.padding = const EdgeInsets.all(PSpacing.lg), this.onTap});
 
@@ -14,7 +14,7 @@ class PSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.p;
     return Material(
-      color: p.surface,
+      color: p.surface1,
       shape: RoundedRectangleBorder(
         borderRadius: PRadius.card,
         side: BorderSide(color: p.border),

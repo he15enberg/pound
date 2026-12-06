@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 
 import '../../../common/widgets/appbar/p_appbar.dart';
 import '../../../common/widgets/p_section_card.dart';
+import '../../../common/widgets/text/p_section_heading.dart';
 import '../../../core/theme/p_tokens.dart';
 import '../../../data/models/weight_unit.dart';
+import '../../../utils/constants/text_strings.dart';
 import '../controllers/settings_controller.dart';
 import '../widgets/settings_option_group.dart';
 
@@ -15,11 +17,13 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SettingsController.instance;
+    final p = context.p;
     return Scaffold(
-      appBar: const PAppBar(title: 'Settings'),
+      appBar: const PAppBar(title: 'Settings', overline: 'Preferences'),
       body: ListView(
-        padding: const EdgeInsets.all(PSpacing.page),
+        padding: const EdgeInsets.symmetric(horizontal: PSpacing.page),
         children: [
+          const PSectionHeading(title: 'Appearance'),
           PSectionCard(
             child: Obx(() {
               final s = c.settings.value;
@@ -34,7 +38,7 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: PSpacing.xl),
                   SettingsOptionGroup<WeightUnit>(
                     label: 'Weight unit',
-                    options: const {WeightUnit.kg: 'kg', WeightUnit.lb: 'lb'},
+                    options: const {WeightUnit.kg: 'Kilograms', WeightUnit.lb: 'Pounds'},
                     selected: s.weightUnit,
                     onSelected: c.setWeightUnit,
                   ),
@@ -42,6 +46,14 @@ class SettingsScreen extends StatelessWidget {
               );
             }),
           ),
+          const SizedBox(height: PSpacing.section),
+          Center(
+            child: Text(
+              '${AppTexts.appName} · ${AppTexts.tagline}',
+              style: Theme.of(context).textTheme.bodySmall!.copyWith(color: p.textFaint),
+            ),
+          ),
+          const SizedBox(height: PSpacing.section),
         ],
       ),
     );

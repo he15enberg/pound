@@ -2,215 +2,198 @@ import 'package:flutter/material.dart';
 
 import '../../utils/constants/colors.dart';
 
-/// Pound design tokens: the one place for colours, spacing and radii.
+/// Pound design tokens ("Mono Pro"): the one place for colours, spacing and radii.
 ///
-/// Widgets read colours through `context.p` (light/dark resolved by the theme), and use [PSpacing] / [PRadius]
-/// for sizes. No `isDark ? … : …` and no raw `Color(…)` in screens.
+/// Mostly greys. Colour only carries meaning: [done] (green), [rest] (amber), [danger] (red).
+/// The main action uses [inverse]: white in dark mode, black in light mode.
+///
+/// Widgets read colours through `context.p` and use [PSpacing] / [PRadius] for sizes.
+/// No `isDark ? … : …` and no raw `Color(…)` in screens.
 @immutable
 class PColors extends ThemeExtension<PColors> {
   const PColors({
-    required this.background,
-    required this.surface,
-    required this.surfaceMuted,
-    required this.surfaceRaised,
-    required this.chip,
-    required this.divider,
+    required this.bg,
+    required this.surface1,
+    required this.surface2,
+    required this.surface3,
     required this.border,
-    required this.textPrimary,
+    required this.borderStrong,
+    required this.text,
     required this.textMuted,
-    required this.primary,
-    required this.primarySoft,
-    required this.onPrimary,
-    required this.success,
-    required this.successSoft,
-    required this.error,
-    required this.warning,
-    required this.navBar,
-    required this.navIndicator,
+    required this.textFaint,
+    required this.inverse,
+    required this.onInverse,
+    required this.done,
+    required this.doneSoft,
+    required this.onDone,
+    required this.rest,
+    required this.restSoft,
+    required this.danger,
+    required this.dangerSoft,
+    required this.scrim,
     required this.musclePrimary,
     required this.muscleSecondary,
     required this.muscleInactive,
   });
 
   /// Page background.
-  final Color background;
+  final Color bg;
 
   /// Cards and list containers.
-  final Color surface;
+  final Color surface1;
 
-  /// Section containers that hold cards.
-  final Color surfaceMuted;
+  /// Inputs, nested blocks, pressed states.
+  final Color surface2;
 
-  /// Cards placed on a muted section, sheets.
-  final Color surfaceRaised;
+  /// Chips, raised elements on a card.
+  final Color surface3;
 
-  /// Chips, pills and small badges.
-  final Color chip;
-
-  /// Row separators inside lists.
-  final Color divider;
-
-  /// Card outlines.
+  /// Hairline borders and dividers.
   final Color border;
 
-  final Color textPrimary;
+  /// Outlines that must be visible (unchecked boxes, dashed placeholders).
+  final Color borderStrong;
 
-  /// Secondary text: captions, dates, hints.
+  final Color text;
+
+  /// Secondary text: captions, labels, units.
   final Color textMuted;
 
-  final Color primary;
+  /// Disabled text and placeholders.
+  final Color textFaint;
 
-  /// Tinted primary background (highlights, selected states).
-  final Color primarySoft;
+  /// Main action background (white on dark, black on light) and selected states.
+  final Color inverse;
 
-  /// Text and icons on [primary].
-  final Color onPrimary;
+  /// Text and icons on [inverse].
+  final Color onInverse;
 
-  final Color success;
+  /// Completed set / day, streaks.
+  final Color done;
 
-  /// Tinted success background (done sets, completed days).
-  final Color successSoft;
-  final Color error;
-  final Color warning;
+  /// Tinted background of completed rows.
+  final Color doneSoft;
 
-  final Color navBar;
-  final Color navIndicator;
+  /// Icons on [done] (the tick).
+  final Color onDone;
 
-  /// Muscle map: target muscles.
+  /// Rest timer.
+  final Color rest;
+
+  /// Tinted background of the rest timer.
+  final Color restSoft;
+
+  /// Missed days, delete, errors.
+  final Color danger;
+  final Color dangerSoft;
+
+  /// Behind modal sheets and dialogs.
+  final Color scrim;
+
   final Color musclePrimary;
-
-  /// Muscle map: secondary muscles.
   final Color muscleSecondary;
-
-  /// Muscle map: untrained muscles.
   final Color muscleInactive;
 
-  static final light = PColors(
-    background: AppColors.lightBackground,
-    surface: AppColors.lightSurface,
-    surfaceMuted: AppColors.lightSurfaceMuted,
-    surfaceRaised: AppColors.lightSurfaceRaised,
-    chip: AppColors.lightChip,
-    divider: AppColors.lightBorder,
-    border: AppColors.lightBorder,
-    textPrimary: AppColors.lightText,
-    textMuted: AppColors.lightTextMuted,
-    primary: AppColors.primaryDeep,
-    primarySoft: AppColors.primaryDeep.withValues(alpha: 0.14),
-    onPrimary: AppColors.onPrimary,
-    success: AppColors.success,
-    successSoft: AppColors.success.withValues(alpha: 0.14),
-    error: AppColors.errorLight,
-    warning: AppColors.warning,
-    navBar: AppColors.lightSurface,
-    navIndicator: AppColors.primaryDeep.withValues(alpha: 0.14),
-    musclePrimary: AppColors.musclePrimaryLight,
-    muscleSecondary: AppColors.muscleSecondaryLight,
-    muscleInactive: AppColors.muscleInactiveLight,
-  );
-
   static final dark = PColors(
-    background: AppColors.darkBackground,
-    surface: AppColors.darkSurface,
-    surfaceMuted: AppColors.darkSurfaceMuted,
-    surfaceRaised: AppColors.darkSurfaceRaised,
-    chip: AppColors.darkChip,
-    divider: AppColors.darkBorder,
-    border: AppColors.darkBorder,
-    textPrimary: AppColors.darkText,
-    textMuted: AppColors.darkTextMuted,
-    primary: AppColors.primary,
-    primarySoft: AppColors.primary.withValues(alpha: 0.18),
-    onPrimary: AppColors.onPrimary,
-    success: AppColors.success,
-    successSoft: AppColors.success.withValues(alpha: 0.16),
-    error: AppColors.error,
-    warning: AppColors.warning,
-    navBar: AppColors.darkSurface,
-    navIndicator: AppColors.primary.withValues(alpha: 0.18),
+    bg: AppColors.dark0,
+    surface1: AppColors.dark1,
+    surface2: AppColors.dark2,
+    surface3: AppColors.dark4,
+    border: AppColors.dark3,
+    borderStrong: AppColors.dark5,
+    text: AppColors.dark9,
+    textMuted: AppColors.dark7,
+    textFaint: AppColors.dark6,
+    inverse: AppColors.dark9,
+    onInverse: AppColors.dark0,
+    done: AppColors.doneDark,
+    doneSoft: AppColors.doneDark.withValues(alpha: 0.07),
+    onDone: const Color(0xFF04140B),
+    rest: AppColors.restDark,
+    restSoft: AppColors.restDark.withValues(alpha: 0.08),
+    danger: AppColors.dangerDark,
+    dangerSoft: AppColors.dangerDark.withValues(alpha: 0.1),
+    scrim: Colors.black.withValues(alpha: 0.6),
     musclePrimary: AppColors.musclePrimaryDark,
     muscleSecondary: AppColors.muscleSecondaryDark,
     muscleInactive: AppColors.muscleInactiveDark,
   );
 
-  @override
-  PColors copyWith({
-    Color? background,
-    Color? surface,
-    Color? surfaceMuted,
-    Color? surfaceRaised,
-    Color? chip,
-    Color? divider,
-    Color? border,
-    Color? textPrimary,
-    Color? textMuted,
-    Color? primary,
-    Color? primarySoft,
-    Color? onPrimary,
-    Color? success,
-    Color? successSoft,
-    Color? error,
-    Color? warning,
-    Color? navBar,
-    Color? navIndicator,
-    Color? musclePrimary,
-    Color? muscleSecondary,
-    Color? muscleInactive,
-  }) => PColors(
-    background: background ?? this.background,
-    surface: surface ?? this.surface,
-    surfaceMuted: surfaceMuted ?? this.surfaceMuted,
-    surfaceRaised: surfaceRaised ?? this.surfaceRaised,
-    chip: chip ?? this.chip,
-    divider: divider ?? this.divider,
-    border: border ?? this.border,
-    textPrimary: textPrimary ?? this.textPrimary,
-    textMuted: textMuted ?? this.textMuted,
-    primary: primary ?? this.primary,
-    primarySoft: primarySoft ?? this.primarySoft,
-    onPrimary: onPrimary ?? this.onPrimary,
-    success: success ?? this.success,
-    successSoft: successSoft ?? this.successSoft,
-    error: error ?? this.error,
-    warning: warning ?? this.warning,
-    navBar: navBar ?? this.navBar,
-    navIndicator: navIndicator ?? this.navIndicator,
-    musclePrimary: musclePrimary ?? this.musclePrimary,
-    muscleSecondary: muscleSecondary ?? this.muscleSecondary,
-    muscleInactive: muscleInactive ?? this.muscleInactive,
+  static final light = PColors(
+    bg: AppColors.light0,
+    surface1: AppColors.light1,
+    surface2: AppColors.light2,
+    surface3: AppColors.light3,
+    border: AppColors.light3,
+    borderStrong: AppColors.light5,
+    text: AppColors.light9,
+    textMuted: AppColors.light7,
+    textFaint: AppColors.light6,
+    inverse: AppColors.light9,
+    onInverse: AppColors.light0,
+    done: AppColors.doneLight,
+    doneSoft: AppColors.doneLight.withValues(alpha: 0.06),
+    onDone: Colors.white,
+    rest: AppColors.restLight,
+    restSoft: AppColors.restLight.withValues(alpha: 0.07),
+    danger: AppColors.dangerLight,
+    dangerSoft: AppColors.dangerLight.withValues(alpha: 0.08),
+    scrim: Colors.black.withValues(alpha: 0.35),
+    musclePrimary: AppColors.musclePrimaryLight,
+    muscleSecondary: AppColors.muscleSecondaryLight,
+    muscleInactive: AppColors.muscleInactiveLight,
   );
+
+  List<Color> get _all => [
+    bg, surface1, surface2, surface3, border, borderStrong, text, textMuted, textFaint, inverse, onInverse, //
+    done, doneSoft, onDone, rest, restSoft, danger, dangerSoft, scrim, musclePrimary, muscleSecondary, muscleInactive,
+  ];
+
+  static PColors _fromList(List<Color> c) => PColors(
+    bg: c[0],
+    surface1: c[1],
+    surface2: c[2],
+    surface3: c[3],
+    border: c[4],
+    borderStrong: c[5],
+    text: c[6],
+    textMuted: c[7],
+    textFaint: c[8],
+    inverse: c[9],
+    onInverse: c[10],
+    done: c[11],
+    doneSoft: c[12],
+    onDone: c[13],
+    rest: c[14],
+    restSoft: c[15],
+    danger: c[16],
+    dangerSoft: c[17],
+    scrim: c[18],
+    musclePrimary: c[19],
+    muscleSecondary: c[20],
+    muscleInactive: c[21],
+  );
+
+  @override
+  PColors copyWith({Color? bg, Color? text, Color? inverse, Color? onInverse}) => PColors._fromList([
+    bg ?? this.bg,
+    ..._all.sublist(1, 6),
+    text ?? this.text,
+    ..._all.sublist(7, 9),
+    inverse ?? this.inverse,
+    onInverse ?? this.onInverse,
+    ..._all.sublist(11),
+  ]);
 
   @override
   PColors lerp(ThemeExtension<PColors>? other, double t) {
     if (other is! PColors) return this;
-    Color c(Color a, Color b) => Color.lerp(a, b, t)!;
-    return PColors(
-      background: c(background, other.background),
-      surface: c(surface, other.surface),
-      surfaceMuted: c(surfaceMuted, other.surfaceMuted),
-      surfaceRaised: c(surfaceRaised, other.surfaceRaised),
-      chip: c(chip, other.chip),
-      divider: c(divider, other.divider),
-      border: c(border, other.border),
-      textPrimary: c(textPrimary, other.textPrimary),
-      textMuted: c(textMuted, other.textMuted),
-      primary: c(primary, other.primary),
-      primarySoft: c(primarySoft, other.primarySoft),
-      onPrimary: c(onPrimary, other.onPrimary),
-      success: c(success, other.success),
-      successSoft: c(successSoft, other.successSoft),
-      error: c(error, other.error),
-      warning: c(warning, other.warning),
-      navBar: c(navBar, other.navBar),
-      navIndicator: c(navIndicator, other.navIndicator),
-      musclePrimary: c(musclePrimary, other.musclePrimary),
-      muscleSecondary: c(muscleSecondary, other.muscleSecondary),
-      muscleInactive: c(muscleInactive, other.muscleInactive),
-    );
+    final a = _all, b = other._all;
+    return PColors._fromList([for (var i = 0; i < a.length; i++) Color.lerp(a[i], b[i], t)!]);
   }
 }
 
-/// Spacing scale (logical pixels).
+/// Spacing scale (logical pixels), 4-pt grid.
 abstract final class PSpacing {
   static const double xxs = 2;
   static const double xs = 4;
@@ -222,25 +205,34 @@ abstract final class PSpacing {
   static const double section = 32;
 
   /// Left/right padding of page content.
-  static const double page = lg;
+  static const double page = 18;
 }
 
 /// Corner radii.
 abstract final class PRadius {
-  static const double xs = 6;
-  static const double sm = 10;
+  /// Inputs, checkboxes, small chips.
+  static const double sm = 8;
 
-  /// Cards, list containers, inputs (the app's default).
-  static const double md = 14;
-  static const double lg = 20;
+  /// Week-strip days, tiles.
+  static const double md = 10;
 
-  /// Fully rounded (pills, circular chips).
-  static const double pill = 100;
+  /// Cards, sheets.
+  static const double lg = 16;
 
-  static BorderRadius get card => BorderRadius.circular(md);
+  /// Buttons and pills.
+  static const double pill = 999;
+
+  static BorderRadius get card => BorderRadius.circular(lg);
 }
 
-/// `context.p.surface` etc.
+/// Animation timings.
+abstract final class PMotion {
+  static const fast = Duration(milliseconds: 150);
+  static const normal = Duration(milliseconds: 200);
+  static const curve = Curves.easeOutCubic;
+}
+
+/// `context.p.surface1` etc.
 extension PTokensContext on BuildContext {
   PColors get p => Theme.of(this).extension<PColors>() ?? PColors.dark;
 }

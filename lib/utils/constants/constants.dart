@@ -1,11 +1,11 @@
 class AppConstants {
   AppConstants._();
 
-  /// Body / UI font.
-  static const String fontFamily = 'InterVariable';
+  /// Text font.
+  static const String fontFamily = 'Geist';
 
-  /// Display font for big numbers and headlines.
-  static const String displayFontFamily = 'SpaceGroteskVariable';
+  /// Numbers, timers, labels. Tabular (fixed-width) digits.
+  static const String monoFontFamily = 'GeistMono';
 
   /// Default rest between sets, in seconds.
   static const int defaultRestSeconds = 90;

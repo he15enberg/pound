@@ -53,9 +53,21 @@ flutter:
     - assets/web/
 
   fonts:
-    - family: InterVariable
+    - family: Geist
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
-    - family: SpaceGroteskVariable
+        - asset: assets/fonts/Geist-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Geist-Bold.ttf
+          weight: 700
+    - family: GeistMono
       fonts:
-        - asset: assets/fonts/SpaceGrotesk-Variable.ttf
+        - asset: assets/fonts/GeistMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GeistMono-SemiBold.ttf
+          weight: 600

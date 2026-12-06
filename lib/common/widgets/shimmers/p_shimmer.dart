@@ -15,12 +15,12 @@ class PShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.p;
     return Shimmer.fromColors(
-      baseColor: p.surfaceMuted,
-      highlightColor: p.surfaceRaised,
+      baseColor: p.surface1,
+      highlightColor: p.surface3,
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(color: p.surfaceMuted, borderRadius: BorderRadius.circular(radius)),
+        decoration: BoxDecoration(color: p.surface1, borderRadius: BorderRadius.circular(radius)),
       ),
     );
   }

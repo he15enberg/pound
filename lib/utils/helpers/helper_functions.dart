@@ -16,5 +16,12 @@ class HelperFunctions {
   /// Monday 00:00 of the week containing [d].
   static DateTime startOfWeek(DateTime d) => startOfDay(d).subtract(Duration(days: d.weekday - DateTime.monday));
 
+  /// ISO-8601 week number (weeks start Monday; week 1 contains the first Thursday).
+  static int isoWeek(DateTime d) {
+    final thursday = startOfDay(d).add(Duration(days: DateTime.thursday - d.weekday));
+    final firstOfYear = DateTime(thursday.year);
+    return 1 + thursday.difference(firstOfYear).inDays ~/ 7;
+  }
+
   static bool isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 }
