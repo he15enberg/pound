@@ -34,6 +34,8 @@ dependencies:
 
   # 2D/3D muscle visualizer embed (built from ../web)
   webview_flutter: ^4.10.0
+  collection: ^1.19.1
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

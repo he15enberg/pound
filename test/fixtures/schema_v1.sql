@@ -1,0 +1,11 @@
+CREATE TABLE "exercises" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "gif_asset" TEXT NOT NULL, "body_parts" TEXT NOT NULL, "equipments" TEXT NOT NULL, "target_muscles" TEXT NOT NULL, "secondary_muscles" TEXT NOT NULL, "instructions" TEXT NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "routine_exercises" ("id" TEXT NOT NULL, "routine_id" TEXT NOT NULL REFERENCES routines (id) ON DELETE CASCADE, "exercise_id" TEXT NOT NULL REFERENCES exercises (id), "position" INTEGER NOT NULL, "target_sets" INTEGER NOT NULL DEFAULT 3, "target_reps" INTEGER NOT NULL DEFAULT 10, "target_weight_kg" REAL NULL, "rest_seconds" INTEGER NOT NULL DEFAULT 90, PRIMARY KEY ("id"));
+CREATE TABLE "routines" ("id" TEXT NOT NULL, "name" TEXT NOT NULL, "notes" TEXT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, PRIMARY KEY ("id"));
+CREATE TABLE "session_sets" ("id" TEXT NOT NULL, "session_id" TEXT NOT NULL REFERENCES workout_sessions (id) ON DELETE CASCADE, "exercise_id" TEXT NOT NULL REFERENCES exercises (id), "set_index" INTEGER NOT NULL, "weight_kg" REAL NOT NULL DEFAULT 0.0, "reps" INTEGER NOT NULL DEFAULT 0, "completed" INTEGER NOT NULL DEFAULT 0 CHECK ("completed" IN (0, 1)), "completed_at" INTEGER NULL, PRIMARY KEY ("id"));
+CREATE TABLE "settings" ("key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("key"));
+CREATE TABLE "week_plan" ("weekday" INTEGER NOT NULL, "routine_id" TEXT NULL REFERENCES routines (id) ON DELETE SET NULL, PRIMARY KEY ("weekday"));
+CREATE TABLE "workout_sessions" ("id" TEXT NOT NULL, "routine_id" TEXT NULL REFERENCES routines (id) ON DELETE SET NULL, "name" TEXT NOT NULL, "started_at" INTEGER NOT NULL, "finished_at" INTEGER NULL, "notes" TEXT NULL, PRIMARY KEY ("id"));
+CREATE INDEX idx_routine_exercises_routine ON routine_exercises (routine_id);
+CREATE INDEX idx_sessions_started ON workout_sessions (started_at);
+CREATE INDEX idx_sets_exercise ON session_sets (exercise_id);
+CREATE INDEX idx_sets_session ON session_sets (session_id);

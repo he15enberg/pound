@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../../../common/widgets/dialogs/p_dialogs.dart';
+import '../../../common/widgets/p_week_strip.dart';
 import '../../../common/widgets/loaders.dart';
+import '../../../data/db/app_database.dart';
 import '../../../data/models/routine_summary.dart';
 import '../../../data/repositories/plan_repository.dart';
 import '../../../data/repositories/routine_repository.dart';
+import '../../../data/repositories/session_repository.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../../../utils/helpers/helper_functions.dart';
 import '../../routines/screens/routine_editor_screen.dart';
@@ -14,7 +17,7 @@ import '../widgets/assign_day_sheet.dart';
 
 /// One weekday in the plan.
 class PlanDay {
-  const PlanDay({required this.weekday, required this.date, required this.routine});
+  const PlanDay({required this.weekday, required this.date, required this.routine, this.done = false});
 
   /// 1 (Mon) … 7 (Sun).
   final int weekday;
@@ -22,6 +25,20 @@ class PlanDay {
 
   /// Null = rest day.
   final RoutineSummary? routine;
+
+  /// A workout was finished on this day.
+  final bool done;
+
+  /// Planned, in the past, and nothing done.
+  bool get missed => routine != null && !done && isPast && !isToday;
+
+  PDayState get state => done
+      ? PDayState.done
+      : missed
+      ? PDayState.missed
+      : routine != null
+      ? PDayState.planned
+      : PDayState.rest;
 
   bool get isToday => HelperFunctions.isSameDay(date, DateTime.now());
   bool get isPast => date.isBefore(HelperFunctions.startOfDay(DateTime.now()));
@@ -33,10 +50,14 @@ class PlanController extends GetxController {
 
   final _plan = Get.find<PlanRepository>();
   final _routines = Get.find<RoutineRepository>();
+  final _sessions = Get.find<SessionRepository>();
 
   final week = <int, String>{}.obs;
   final routines = <RoutineSummary>[].obs;
   final loading = true.obs;
+
+  /// Finished workouts this week (newest first).
+  final weekSessions = <SessionRow>[].obs;
 
   final _subs = <StreamSubscription<dynamic>>[];
 
@@ -45,6 +66,7 @@ class PlanController extends GetxController {
     super.onInit();
     _subs
       ..add(_plan.watchWeek().listen(week.assignAll))
+      ..add(_watchThisWeek())
       ..add(
         _routines.watchSummaries().listen((list) {
           routines.assignAll(list);
@@ -61,17 +83,32 @@ class PlanController extends GetxController {
     super.onClose();
   }
 
+  /// Finished workouts of the current week. Re-subscribes when the app outlives a Monday.
+  StreamSubscription<dynamic> _watchThisWeek() {
+    final monday = HelperFunctions.startOfWeek(DateTime.now());
+    return _sessions.watchFinishedBetween(monday, monday.add(const Duration(days: 7))).listen(weekSessions.assignAll);
+  }
+
+  /// Weekdays with a finished workout this week.
+  Set<int> get doneWeekdays => {for (final s in weekSessions) s.startedAt.weekday};
+
+  /// Today's finished workouts.
+  List<SessionRow> get todaySessions =>
+      weekSessions.where((s) => HelperFunctions.isSameDay(s.startedAt, DateTime.now())).toList();
+
   RoutineSummary? routineById(String? id) => id == null ? null : routines.firstWhereOrNull((r) => r.id == id);
 
   /// Monday … Sunday of the current week.
   List<PlanDay> get days {
     final monday = HelperFunctions.startOfWeek(DateTime.now());
+    final done = doneWeekdays;
     return [
       for (var d = 1; d <= 7; d++)
         PlanDay(
           weekday: d,
           date: monday.add(Duration(days: d - 1)),
           routine: routineById(week[d]),
+          done: done.contains(d),
         ),
     ];
   }

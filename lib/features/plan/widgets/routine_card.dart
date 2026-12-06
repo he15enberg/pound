@@ -10,13 +10,16 @@ import '../../../utils/formatters/formatters.dart';
 
 /// A routine in the library: name, counts, muscles and the days it's planned on.
 class RoutineCard extends StatelessWidget {
-  const RoutineCard({super.key, required this.routine, required this.days, required this.onTap});
+  const RoutineCard({super.key, required this.routine, required this.days, required this.onTap, this.onStart});
 
   final RoutineSummary routine;
 
   /// Weekdays it's planned on.
   final List<int> days;
   final VoidCallback onTap;
+
+  /// Starts a workout from this routine.
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,19 @@ class RoutineCard extends StatelessWidget {
               Expanded(
                 child: Text(routine.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleLarge),
               ),
-              Icon(Iconsax.edit_2, size: 16, color: p.textFaint),
+              if (onStart != null)
+                Material(
+                  color: p.inverse,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onStart,
+                    child: Padding(
+                      padding: const EdgeInsets.all(9),
+                      child: Icon(Iconsax.play, size: 16, color: p.onInverse),
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 6),

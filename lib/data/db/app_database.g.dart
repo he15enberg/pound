@@ -1413,8 +1413,45 @@ class $WorkoutSessionsTable extends WorkoutSessions with TableInfo<$WorkoutSessi
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta('durationSeconds');
   @override
-  List<GeneratedColumn> get $columns => [id, routineId, name, startedAt, finishedAt, notes];
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalVolumeKgMeta = const VerificationMeta('totalVolumeKg');
+  @override
+  late final GeneratedColumn<double> totalVolumeKg = GeneratedColumn<double>(
+    'total_volume_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _setCountMeta = const VerificationMeta('setCount');
+  @override
+  late final GeneratedColumn<int> setCount = GeneratedColumn<int>(
+    'set_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    routineId,
+    name,
+    startedAt,
+    finishedAt,
+    notes,
+    durationSeconds,
+    totalVolumeKg,
+    setCount,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1448,6 +1485,21 @@ class $WorkoutSessionsTable extends WorkoutSessions with TableInfo<$WorkoutSessi
     if (data.containsKey('notes')) {
       context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(data['duration_seconds']!, _durationSecondsMeta),
+      );
+    }
+    if (data.containsKey('total_volume_kg')) {
+      context.handle(
+        _totalVolumeKgMeta,
+        totalVolumeKg.isAcceptableOrUnknown(data['total_volume_kg']!, _totalVolumeKgMeta),
+      );
+    }
+    if (data.containsKey('set_count')) {
+      context.handle(_setCountMeta, setCount.isAcceptableOrUnknown(data['set_count']!, _setCountMeta));
+    }
     return context;
   }
 
@@ -1463,6 +1515,9 @@ class $WorkoutSessionsTable extends WorkoutSessions with TableInfo<$WorkoutSessi
       startedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}started_at'])!,
       finishedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}finished_at']),
       notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      durationSeconds: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}duration_seconds']),
+      totalVolumeKg: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}total_volume_kg']),
+      setCount: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}set_count']),
     );
   }
 
@@ -1479,6 +1534,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
   final DateTime startedAt;
   final DateTime? finishedAt;
   final String? notes;
+  final int? durationSeconds;
+  final double? totalVolumeKg;
+  final int? setCount;
   const SessionRow({
     required this.id,
     this.routineId,
@@ -1486,6 +1544,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     required this.startedAt,
     this.finishedAt,
     this.notes,
+    this.durationSeconds,
+    this.totalVolumeKg,
+    this.setCount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1502,6 +1563,15 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    if (!nullToAbsent || durationSeconds != null) {
+      map['duration_seconds'] = Variable<int>(durationSeconds);
+    }
+    if (!nullToAbsent || totalVolumeKg != null) {
+      map['total_volume_kg'] = Variable<double>(totalVolumeKg);
+    }
+    if (!nullToAbsent || setCount != null) {
+      map['set_count'] = Variable<int>(setCount);
+    }
     return map;
   }
 
@@ -1513,6 +1583,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       startedAt: Value(startedAt),
       finishedAt: finishedAt == null && nullToAbsent ? const Value.absent() : Value(finishedAt),
       notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      durationSeconds: durationSeconds == null && nullToAbsent ? const Value.absent() : Value(durationSeconds),
+      totalVolumeKg: totalVolumeKg == null && nullToAbsent ? const Value.absent() : Value(totalVolumeKg),
+      setCount: setCount == null && nullToAbsent ? const Value.absent() : Value(setCount),
     );
   }
 
@@ -1525,6 +1598,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       finishedAt: serializer.fromJson<DateTime?>(json['finishedAt']),
       notes: serializer.fromJson<String?>(json['notes']),
+      durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
+      totalVolumeKg: serializer.fromJson<double?>(json['totalVolumeKg']),
+      setCount: serializer.fromJson<int?>(json['setCount']),
     );
   }
   @override
@@ -1537,6 +1613,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'finishedAt': serializer.toJson<DateTime?>(finishedAt),
       'notes': serializer.toJson<String?>(notes),
+      'durationSeconds': serializer.toJson<int?>(durationSeconds),
+      'totalVolumeKg': serializer.toJson<double?>(totalVolumeKg),
+      'setCount': serializer.toJson<int?>(setCount),
     };
   }
 
@@ -1547,6 +1626,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     DateTime? startedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<int?> durationSeconds = const Value.absent(),
+    Value<double?> totalVolumeKg = const Value.absent(),
+    Value<int?> setCount = const Value.absent(),
   }) => SessionRow(
     id: id ?? this.id,
     routineId: routineId.present ? routineId.value : this.routineId,
@@ -1554,6 +1636,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
     startedAt: startedAt ?? this.startedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     notes: notes.present ? notes.value : this.notes,
+    durationSeconds: durationSeconds.present ? durationSeconds.value : this.durationSeconds,
+    totalVolumeKg: totalVolumeKg.present ? totalVolumeKg.value : this.totalVolumeKg,
+    setCount: setCount.present ? setCount.value : this.setCount,
   );
   SessionRow copyWithCompanion(WorkoutSessionsCompanion data) {
     return SessionRow(
@@ -1563,6 +1648,9 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       finishedAt: data.finishedAt.present ? data.finishedAt.value : this.finishedAt,
       notes: data.notes.present ? data.notes.value : this.notes,
+      durationSeconds: data.durationSeconds.present ? data.durationSeconds.value : this.durationSeconds,
+      totalVolumeKg: data.totalVolumeKg.present ? data.totalVolumeKg.value : this.totalVolumeKg,
+      setCount: data.setCount.present ? data.setCount.value : this.setCount,
     );
   }
 
@@ -1574,13 +1662,17 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
           ..write('name: $name, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('totalVolumeKg: $totalVolumeKg, ')
+          ..write('setCount: $setCount')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, routineId, name, startedAt, finishedAt, notes);
+  int get hashCode =>
+      Object.hash(id, routineId, name, startedAt, finishedAt, notes, durationSeconds, totalVolumeKg, setCount);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1590,7 +1682,10 @@ class SessionRow extends DataClass implements Insertable<SessionRow> {
           other.name == this.name &&
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.durationSeconds == this.durationSeconds &&
+          other.totalVolumeKg == this.totalVolumeKg &&
+          other.setCount == this.setCount);
 }
 
 class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
@@ -1600,6 +1695,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
   final Value<DateTime> startedAt;
   final Value<DateTime?> finishedAt;
   final Value<String?> notes;
+  final Value<int?> durationSeconds;
+  final Value<double?> totalVolumeKg;
+  final Value<int?> setCount;
   final Value<int> rowid;
   const WorkoutSessionsCompanion({
     this.id = const Value.absent(),
@@ -1608,6 +1706,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.notes = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.totalVolumeKg = const Value.absent(),
+    this.setCount = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WorkoutSessionsCompanion.insert({
@@ -1617,6 +1718,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
     required DateTime startedAt,
     this.finishedAt = const Value.absent(),
     this.notes = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.totalVolumeKg = const Value.absent(),
+    this.setCount = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1628,6 +1732,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
     Expression<String>? notes,
+    Expression<int>? durationSeconds,
+    Expression<double>? totalVolumeKg,
+    Expression<int>? setCount,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1637,6 +1744,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (notes != null) 'notes': notes,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (totalVolumeKg != null) 'total_volume_kg': totalVolumeKg,
+      if (setCount != null) 'set_count': setCount,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1648,6 +1758,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
     Value<DateTime>? startedAt,
     Value<DateTime?>? finishedAt,
     Value<String?>? notes,
+    Value<int?>? durationSeconds,
+    Value<double?>? totalVolumeKg,
+    Value<int?>? setCount,
     Value<int>? rowid,
   }) {
     return WorkoutSessionsCompanion(
@@ -1657,6 +1770,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       notes: notes ?? this.notes,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      totalVolumeKg: totalVolumeKg ?? this.totalVolumeKg,
+      setCount: setCount ?? this.setCount,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1682,6 +1798,15 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (totalVolumeKg.present) {
+      map['total_volume_kg'] = Variable<double>(totalVolumeKg.value);
+    }
+    if (setCount.present) {
+      map['set_count'] = Variable<int>(setCount.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1696,6 +1821,488 @@ class WorkoutSessionsCompanion extends UpdateCompanion<SessionRow> {
           ..write('name: $name, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
+          ..write('notes: $notes, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('totalVolumeKg: $totalVolumeKg, ')
+          ..write('setCount: $setCount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SessionExercisesTable extends SessionExercises with TableInfo<$SessionExercisesTable, SessionExerciseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SessionExercisesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES workout_sessions (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _exerciseIdMeta = const VerificationMeta('exerciseId');
+  @override
+  late final GeneratedColumn<String> exerciseId = GeneratedColumn<String>(
+    'exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES exercises (id)'),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _restSecondsMeta = const VerificationMeta('restSeconds');
+  @override
+  late final GeneratedColumn<int> restSeconds = GeneratedColumn<int>(
+    'rest_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(90),
+  );
+  static const VerificationMeta _targetSetsMeta = const VerificationMeta('targetSets');
+  @override
+  late final GeneratedColumn<int> targetSets = GeneratedColumn<int>(
+    'target_sets',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetRepsMeta = const VerificationMeta('targetReps');
+  @override
+  late final GeneratedColumn<int> targetReps = GeneratedColumn<int>(
+    'target_reps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetWeightKgMeta = const VerificationMeta('targetWeightKg');
+  @override
+  late final GeneratedColumn<double> targetWeightKg = GeneratedColumn<double>(
+    'target_weight_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    exerciseId,
+    position,
+    restSeconds,
+    targetSets,
+    targetReps,
+    targetWeightKg,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'session_exercises';
+  @override
+  VerificationContext validateIntegrity(Insertable<SessionExerciseRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(_sessionIdMeta, sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('exercise_id')) {
+      context.handle(_exerciseIdMeta, exerciseId.isAcceptableOrUnknown(data['exercise_id']!, _exerciseIdMeta));
+    } else if (isInserting) {
+      context.missing(_exerciseIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('rest_seconds')) {
+      context.handle(_restSecondsMeta, restSeconds.isAcceptableOrUnknown(data['rest_seconds']!, _restSecondsMeta));
+    }
+    if (data.containsKey('target_sets')) {
+      context.handle(_targetSetsMeta, targetSets.isAcceptableOrUnknown(data['target_sets']!, _targetSetsMeta));
+    }
+    if (data.containsKey('target_reps')) {
+      context.handle(_targetRepsMeta, targetReps.isAcceptableOrUnknown(data['target_reps']!, _targetRepsMeta));
+    }
+    if (data.containsKey('target_weight_kg')) {
+      context.handle(
+        _targetWeightKgMeta,
+        targetWeightKg.isAcceptableOrUnknown(data['target_weight_kg']!, _targetWeightKgMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SessionExerciseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SessionExerciseRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      sessionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
+      exerciseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}exercise_id'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      restSeconds: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rest_seconds'])!,
+      targetSets: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}target_sets']),
+      targetReps: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}target_reps']),
+      targetWeightKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_weight_kg'],
+      ),
+      notes: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}notes']),
+    );
+  }
+
+  @override
+  $SessionExercisesTable createAlias(String alias) {
+    return $SessionExercisesTable(attachedDatabase, alias);
+  }
+}
+
+class SessionExerciseRow extends DataClass implements Insertable<SessionExerciseRow> {
+  final String id;
+  final String sessionId;
+  final String exerciseId;
+  final int position;
+  final int restSeconds;
+  final int? targetSets;
+  final int? targetReps;
+  final double? targetWeightKg;
+  final String? notes;
+  const SessionExerciseRow({
+    required this.id,
+    required this.sessionId,
+    required this.exerciseId,
+    required this.position,
+    required this.restSeconds,
+    this.targetSets,
+    this.targetReps,
+    this.targetWeightKg,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['exercise_id'] = Variable<String>(exerciseId);
+    map['position'] = Variable<int>(position);
+    map['rest_seconds'] = Variable<int>(restSeconds);
+    if (!nullToAbsent || targetSets != null) {
+      map['target_sets'] = Variable<int>(targetSets);
+    }
+    if (!nullToAbsent || targetReps != null) {
+      map['target_reps'] = Variable<int>(targetReps);
+    }
+    if (!nullToAbsent || targetWeightKg != null) {
+      map['target_weight_kg'] = Variable<double>(targetWeightKg);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  SessionExercisesCompanion toCompanion(bool nullToAbsent) {
+    return SessionExercisesCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      exerciseId: Value(exerciseId),
+      position: Value(position),
+      restSeconds: Value(restSeconds),
+      targetSets: targetSets == null && nullToAbsent ? const Value.absent() : Value(targetSets),
+      targetReps: targetReps == null && nullToAbsent ? const Value.absent() : Value(targetReps),
+      targetWeightKg: targetWeightKg == null && nullToAbsent ? const Value.absent() : Value(targetWeightKg),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+    );
+  }
+
+  factory SessionExerciseRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SessionExerciseRow(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      exerciseId: serializer.fromJson<String>(json['exerciseId']),
+      position: serializer.fromJson<int>(json['position']),
+      restSeconds: serializer.fromJson<int>(json['restSeconds']),
+      targetSets: serializer.fromJson<int?>(json['targetSets']),
+      targetReps: serializer.fromJson<int?>(json['targetReps']),
+      targetWeightKg: serializer.fromJson<double?>(json['targetWeightKg']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'exerciseId': serializer.toJson<String>(exerciseId),
+      'position': serializer.toJson<int>(position),
+      'restSeconds': serializer.toJson<int>(restSeconds),
+      'targetSets': serializer.toJson<int?>(targetSets),
+      'targetReps': serializer.toJson<int?>(targetReps),
+      'targetWeightKg': serializer.toJson<double?>(targetWeightKg),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  SessionExerciseRow copyWith({
+    String? id,
+    String? sessionId,
+    String? exerciseId,
+    int? position,
+    int? restSeconds,
+    Value<int?> targetSets = const Value.absent(),
+    Value<int?> targetReps = const Value.absent(),
+    Value<double?> targetWeightKg = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => SessionExerciseRow(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    exerciseId: exerciseId ?? this.exerciseId,
+    position: position ?? this.position,
+    restSeconds: restSeconds ?? this.restSeconds,
+    targetSets: targetSets.present ? targetSets.value : this.targetSets,
+    targetReps: targetReps.present ? targetReps.value : this.targetReps,
+    targetWeightKg: targetWeightKg.present ? targetWeightKg.value : this.targetWeightKg,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  SessionExerciseRow copyWithCompanion(SessionExercisesCompanion data) {
+    return SessionExerciseRow(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      exerciseId: data.exerciseId.present ? data.exerciseId.value : this.exerciseId,
+      position: data.position.present ? data.position.value : this.position,
+      restSeconds: data.restSeconds.present ? data.restSeconds.value : this.restSeconds,
+      targetSets: data.targetSets.present ? data.targetSets.value : this.targetSets,
+      targetReps: data.targetReps.present ? data.targetReps.value : this.targetReps,
+      targetWeightKg: data.targetWeightKg.present ? data.targetWeightKg.value : this.targetWeightKg,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionExerciseRow(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('position: $position, ')
+          ..write('restSeconds: $restSeconds, ')
+          ..write('targetSets: $targetSets, ')
+          ..write('targetReps: $targetReps, ')
+          ..write('targetWeightKg: $targetWeightKg, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, sessionId, exerciseId, position, restSeconds, targetSets, targetReps, targetWeightKg, notes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SessionExerciseRow &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.exerciseId == this.exerciseId &&
+          other.position == this.position &&
+          other.restSeconds == this.restSeconds &&
+          other.targetSets == this.targetSets &&
+          other.targetReps == this.targetReps &&
+          other.targetWeightKg == this.targetWeightKg &&
+          other.notes == this.notes);
+}
+
+class SessionExercisesCompanion extends UpdateCompanion<SessionExerciseRow> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<String> exerciseId;
+  final Value<int> position;
+  final Value<int> restSeconds;
+  final Value<int?> targetSets;
+  final Value<int?> targetReps;
+  final Value<double?> targetWeightKg;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const SessionExercisesCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.exerciseId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.restSeconds = const Value.absent(),
+    this.targetSets = const Value.absent(),
+    this.targetReps = const Value.absent(),
+    this.targetWeightKg = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SessionExercisesCompanion.insert({
+    required String id,
+    required String sessionId,
+    required String exerciseId,
+    required int position,
+    this.restSeconds = const Value.absent(),
+    this.targetSets = const Value.absent(),
+    this.targetReps = const Value.absent(),
+    this.targetWeightKg = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       exerciseId = Value(exerciseId),
+       position = Value(position);
+  static Insertable<SessionExerciseRow> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<String>? exerciseId,
+    Expression<int>? position,
+    Expression<int>? restSeconds,
+    Expression<int>? targetSets,
+    Expression<int>? targetReps,
+    Expression<double>? targetWeightKg,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (exerciseId != null) 'exercise_id': exerciseId,
+      if (position != null) 'position': position,
+      if (restSeconds != null) 'rest_seconds': restSeconds,
+      if (targetSets != null) 'target_sets': targetSets,
+      if (targetReps != null) 'target_reps': targetReps,
+      if (targetWeightKg != null) 'target_weight_kg': targetWeightKg,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SessionExercisesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<String>? exerciseId,
+    Value<int>? position,
+    Value<int>? restSeconds,
+    Value<int?>? targetSets,
+    Value<int?>? targetReps,
+    Value<double?>? targetWeightKg,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return SessionExercisesCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      exerciseId: exerciseId ?? this.exerciseId,
+      position: position ?? this.position,
+      restSeconds: restSeconds ?? this.restSeconds,
+      targetSets: targetSets ?? this.targetSets,
+      targetReps: targetReps ?? this.targetReps,
+      targetWeightKg: targetWeightKg ?? this.targetWeightKg,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (exerciseId.present) {
+      map['exercise_id'] = Variable<String>(exerciseId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (restSeconds.present) {
+      map['rest_seconds'] = Variable<int>(restSeconds.value);
+    }
+    if (targetSets.present) {
+      map['target_sets'] = Variable<int>(targetSets.value);
+    }
+    if (targetReps.present) {
+      map['target_reps'] = Variable<int>(targetReps.value);
+    }
+    if (targetWeightKg.present) {
+      map['target_weight_kg'] = Variable<double>(targetWeightKg.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SessionExercisesCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('exerciseId: $exerciseId, ')
+          ..write('position: $position, ')
+          ..write('restSeconds: $restSeconds, ')
+          ..write('targetSets: $targetSets, ')
+          ..write('targetReps: $targetReps, ')
+          ..write('targetWeightKg: $targetWeightKg, ')
           ..write('notes: $notes, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1716,6 +2323,16 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionExerciseIdMeta = const VerificationMeta('sessionExerciseId');
+  @override
+  late final GeneratedColumn<String> sessionExerciseId = GeneratedColumn<String>(
+    'session_exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES session_exercises (id) ON DELETE CASCADE'),
   );
   static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
   @override
@@ -1746,6 +2363,15 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<SetKind, String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SetKind.normal.name),
+  ).withConverter<SetKind>($SessionSetsTable.$converterkind);
   static const VerificationMeta _weightKgMeta = const VerificationMeta('weightKg');
   @override
   late final GeneratedColumn<double> weightKg = GeneratedColumn<double>(
@@ -1787,7 +2413,18 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, sessionId, exerciseId, setIndex, weightKg, reps, completed, completedAt];
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionExerciseId,
+    sessionId,
+    exerciseId,
+    setIndex,
+    kind,
+    weightKg,
+    reps,
+    completed,
+    completedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1801,6 +2438,14 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('session_exercise_id')) {
+      context.handle(
+        _sessionExerciseIdMeta,
+        sessionExerciseId.isAcceptableOrUnknown(data['session_exercise_id']!, _sessionExerciseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionExerciseIdMeta);
     }
     if (data.containsKey('session_id')) {
       context.handle(_sessionIdMeta, sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta));
@@ -1839,9 +2484,16 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SetRow(
       id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      sessionExerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_exercise_id'],
+      )!,
       sessionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}session_id'])!,
       exerciseId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}exercise_id'])!,
       setIndex: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}set_index'])!,
+      kind: $SessionSetsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ),
       weightKg: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}weight_kg'])!,
       reps: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}reps'])!,
       completed: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}completed'])!,
@@ -1853,22 +2505,28 @@ class $SessionSetsTable extends SessionSets with TableInfo<$SessionSetsTable, Se
   $SessionSetsTable createAlias(String alias) {
     return $SessionSetsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<SetKind, String, String> $converterkind = const EnumNameConverter<SetKind>(SetKind.values);
 }
 
 class SetRow extends DataClass implements Insertable<SetRow> {
   final String id;
+  final String sessionExerciseId;
   final String sessionId;
   final String exerciseId;
   final int setIndex;
+  final SetKind kind;
   final double weightKg;
   final int reps;
   final bool completed;
   final DateTime? completedAt;
   const SetRow({
     required this.id,
+    required this.sessionExerciseId,
     required this.sessionId,
     required this.exerciseId,
     required this.setIndex,
+    required this.kind,
     required this.weightKg,
     required this.reps,
     required this.completed,
@@ -1878,9 +2536,13 @@ class SetRow extends DataClass implements Insertable<SetRow> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['session_exercise_id'] = Variable<String>(sessionExerciseId);
     map['session_id'] = Variable<String>(sessionId);
     map['exercise_id'] = Variable<String>(exerciseId);
     map['set_index'] = Variable<int>(setIndex);
+    {
+      map['kind'] = Variable<String>($SessionSetsTable.$converterkind.toSql(kind));
+    }
     map['weight_kg'] = Variable<double>(weightKg);
     map['reps'] = Variable<int>(reps);
     map['completed'] = Variable<bool>(completed);
@@ -1893,9 +2555,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
   SessionSetsCompanion toCompanion(bool nullToAbsent) {
     return SessionSetsCompanion(
       id: Value(id),
+      sessionExerciseId: Value(sessionExerciseId),
       sessionId: Value(sessionId),
       exerciseId: Value(exerciseId),
       setIndex: Value(setIndex),
+      kind: Value(kind),
       weightKg: Value(weightKg),
       reps: Value(reps),
       completed: Value(completed),
@@ -1907,9 +2571,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SetRow(
       id: serializer.fromJson<String>(json['id']),
+      sessionExerciseId: serializer.fromJson<String>(json['sessionExerciseId']),
       sessionId: serializer.fromJson<String>(json['sessionId']),
       exerciseId: serializer.fromJson<String>(json['exerciseId']),
       setIndex: serializer.fromJson<int>(json['setIndex']),
+      kind: $SessionSetsTable.$converterkind.fromJson(serializer.fromJson<String>(json['kind'])),
       weightKg: serializer.fromJson<double>(json['weightKg']),
       reps: serializer.fromJson<int>(json['reps']),
       completed: serializer.fromJson<bool>(json['completed']),
@@ -1921,9 +2587,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'sessionExerciseId': serializer.toJson<String>(sessionExerciseId),
       'sessionId': serializer.toJson<String>(sessionId),
       'exerciseId': serializer.toJson<String>(exerciseId),
       'setIndex': serializer.toJson<int>(setIndex),
+      'kind': serializer.toJson<String>($SessionSetsTable.$converterkind.toJson(kind)),
       'weightKg': serializer.toJson<double>(weightKg),
       'reps': serializer.toJson<int>(reps),
       'completed': serializer.toJson<bool>(completed),
@@ -1933,18 +2601,22 @@ class SetRow extends DataClass implements Insertable<SetRow> {
 
   SetRow copyWith({
     String? id,
+    String? sessionExerciseId,
     String? sessionId,
     String? exerciseId,
     int? setIndex,
+    SetKind? kind,
     double? weightKg,
     int? reps,
     bool? completed,
     Value<DateTime?> completedAt = const Value.absent(),
   }) => SetRow(
     id: id ?? this.id,
+    sessionExerciseId: sessionExerciseId ?? this.sessionExerciseId,
     sessionId: sessionId ?? this.sessionId,
     exerciseId: exerciseId ?? this.exerciseId,
     setIndex: setIndex ?? this.setIndex,
+    kind: kind ?? this.kind,
     weightKg: weightKg ?? this.weightKg,
     reps: reps ?? this.reps,
     completed: completed ?? this.completed,
@@ -1953,9 +2625,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
   SetRow copyWithCompanion(SessionSetsCompanion data) {
     return SetRow(
       id: data.id.present ? data.id.value : this.id,
+      sessionExerciseId: data.sessionExerciseId.present ? data.sessionExerciseId.value : this.sessionExerciseId,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       exerciseId: data.exerciseId.present ? data.exerciseId.value : this.exerciseId,
       setIndex: data.setIndex.present ? data.setIndex.value : this.setIndex,
+      kind: data.kind.present ? data.kind.value : this.kind,
       weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
       reps: data.reps.present ? data.reps.value : this.reps,
       completed: data.completed.present ? data.completed.value : this.completed,
@@ -1967,9 +2641,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
   String toString() {
     return (StringBuffer('SetRow(')
           ..write('id: $id, ')
+          ..write('sessionExerciseId: $sessionExerciseId, ')
           ..write('sessionId: $sessionId, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('setIndex: $setIndex, ')
+          ..write('kind: $kind, ')
           ..write('weightKg: $weightKg, ')
           ..write('reps: $reps, ')
           ..write('completed: $completed, ')
@@ -1979,15 +2655,18 @@ class SetRow extends DataClass implements Insertable<SetRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, sessionId, exerciseId, setIndex, weightKg, reps, completed, completedAt);
+  int get hashCode =>
+      Object.hash(id, sessionExerciseId, sessionId, exerciseId, setIndex, kind, weightKg, reps, completed, completedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SetRow &&
           other.id == this.id &&
+          other.sessionExerciseId == this.sessionExerciseId &&
           other.sessionId == this.sessionId &&
           other.exerciseId == this.exerciseId &&
           other.setIndex == this.setIndex &&
+          other.kind == this.kind &&
           other.weightKg == this.weightKg &&
           other.reps == this.reps &&
           other.completed == this.completed &&
@@ -1996,9 +2675,11 @@ class SetRow extends DataClass implements Insertable<SetRow> {
 
 class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   final Value<String> id;
+  final Value<String> sessionExerciseId;
   final Value<String> sessionId;
   final Value<String> exerciseId;
   final Value<int> setIndex;
+  final Value<SetKind> kind;
   final Value<double> weightKg;
   final Value<int> reps;
   final Value<bool> completed;
@@ -2006,9 +2687,11 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   final Value<int> rowid;
   const SessionSetsCompanion({
     this.id = const Value.absent(),
+    this.sessionExerciseId = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.exerciseId = const Value.absent(),
     this.setIndex = const Value.absent(),
+    this.kind = const Value.absent(),
     this.weightKg = const Value.absent(),
     this.reps = const Value.absent(),
     this.completed = const Value.absent(),
@@ -2017,23 +2700,28 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   });
   SessionSetsCompanion.insert({
     required String id,
+    required String sessionExerciseId,
     required String sessionId,
     required String exerciseId,
     required int setIndex,
+    this.kind = const Value.absent(),
     this.weightKg = const Value.absent(),
     this.reps = const Value.absent(),
     this.completed = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       sessionExerciseId = Value(sessionExerciseId),
        sessionId = Value(sessionId),
        exerciseId = Value(exerciseId),
        setIndex = Value(setIndex);
   static Insertable<SetRow> custom({
     Expression<String>? id,
+    Expression<String>? sessionExerciseId,
     Expression<String>? sessionId,
     Expression<String>? exerciseId,
     Expression<int>? setIndex,
+    Expression<String>? kind,
     Expression<double>? weightKg,
     Expression<int>? reps,
     Expression<bool>? completed,
@@ -2042,9 +2730,11 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (sessionExerciseId != null) 'session_exercise_id': sessionExerciseId,
       if (sessionId != null) 'session_id': sessionId,
       if (exerciseId != null) 'exercise_id': exerciseId,
       if (setIndex != null) 'set_index': setIndex,
+      if (kind != null) 'kind': kind,
       if (weightKg != null) 'weight_kg': weightKg,
       if (reps != null) 'reps': reps,
       if (completed != null) 'completed': completed,
@@ -2055,9 +2745,11 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
 
   SessionSetsCompanion copyWith({
     Value<String>? id,
+    Value<String>? sessionExerciseId,
     Value<String>? sessionId,
     Value<String>? exerciseId,
     Value<int>? setIndex,
+    Value<SetKind>? kind,
     Value<double>? weightKg,
     Value<int>? reps,
     Value<bool>? completed,
@@ -2066,9 +2758,11 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   }) {
     return SessionSetsCompanion(
       id: id ?? this.id,
+      sessionExerciseId: sessionExerciseId ?? this.sessionExerciseId,
       sessionId: sessionId ?? this.sessionId,
       exerciseId: exerciseId ?? this.exerciseId,
       setIndex: setIndex ?? this.setIndex,
+      kind: kind ?? this.kind,
       weightKg: weightKg ?? this.weightKg,
       reps: reps ?? this.reps,
       completed: completed ?? this.completed,
@@ -2083,6 +2777,9 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
+    if (sessionExerciseId.present) {
+      map['session_exercise_id'] = Variable<String>(sessionExerciseId.value);
+    }
     if (sessionId.present) {
       map['session_id'] = Variable<String>(sessionId.value);
     }
@@ -2091,6 +2788,9 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
     }
     if (setIndex.present) {
       map['set_index'] = Variable<int>(setIndex.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>($SessionSetsTable.$converterkind.toSql(kind.value));
     }
     if (weightKg.present) {
       map['weight_kg'] = Variable<double>(weightKg.value);
@@ -2114,9 +2814,11 @@ class SessionSetsCompanion extends UpdateCompanion<SetRow> {
   String toString() {
     return (StringBuffer('SessionSetsCompanion(')
           ..write('id: $id, ')
+          ..write('sessionExerciseId: $sessionExerciseId, ')
           ..write('sessionId: $sessionId, ')
           ..write('exerciseId: $exerciseId, ')
           ..write('setIndex: $setIndex, ')
+          ..write('kind: $kind, ')
           ..write('weightKg: $weightKg, ')
           ..write('reps: $reps, ')
           ..write('completed: $completed, ')
@@ -2299,6 +3001,7 @@ abstract class _$PoundDatabase extends GeneratedDatabase {
   late final $RoutineExercisesTable routineExercises = $RoutineExercisesTable(this);
   late final $WeekPlanTable weekPlan = $WeekPlanTable(this);
   late final $WorkoutSessionsTable workoutSessions = $WorkoutSessionsTable(this);
+  late final $SessionExercisesTable sessionExercises = $SessionExercisesTable(this);
   late final $SessionSetsTable sessionSets = $SessionSetsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index idxRoutineExercisesRoutine = Index(
@@ -2309,6 +3012,10 @@ abstract class _$PoundDatabase extends GeneratedDatabase {
     'idx_sessions_started',
     'CREATE INDEX idx_sessions_started ON workout_sessions (started_at)',
   );
+  late final Index idxSessionExercisesSession = Index(
+    'idx_session_exercises_session',
+    'CREATE INDEX idx_session_exercises_session ON session_exercises (session_id)',
+  );
   late final Index idxSetsSession = Index(
     'idx_sets_session',
     'CREATE INDEX idx_sets_session ON session_sets (session_id)',
@@ -2316,6 +3023,10 @@ abstract class _$PoundDatabase extends GeneratedDatabase {
   late final Index idxSetsExercise = Index(
     'idx_sets_exercise',
     'CREATE INDEX idx_sets_exercise ON session_sets (exercise_id)',
+  );
+  late final Index idxSetsSessionExercise = Index(
+    'idx_sets_session_exercise',
+    'CREATE INDEX idx_sets_session_exercise ON session_sets (session_exercise_id)',
   );
   late final ExercisesDao exercisesDao = ExercisesDao(this as PoundDatabase);
   late final RoutinesDao routinesDao = RoutinesDao(this as PoundDatabase);
@@ -2331,12 +3042,15 @@ abstract class _$PoundDatabase extends GeneratedDatabase {
     routineExercises,
     weekPlan,
     workoutSessions,
+    sessionExercises,
     sessionSets,
     settings,
     idxRoutineExercisesRoutine,
     idxSessionsStarted,
+    idxSessionExercisesSession,
     idxSetsSession,
     idxSetsExercise,
+    idxSetsSessionExercise,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2351,6 +3065,14 @@ abstract class _$PoundDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('routines', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('workout_sessions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('workout_sessions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('session_exercises', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('session_exercises', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('session_sets', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName('workout_sessions', limitUpdateKind: UpdateKind.delete),
@@ -2398,6 +3120,20 @@ final class $$ExercisesTableReferences extends BaseReferences<_$PoundDatabase, $
     ).filter((f) => f.exerciseId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_routineExercisesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$SessionExercisesTable, List<SessionExerciseRow>> _sessionExercisesRefsTable(
+    _$PoundDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.sessionExercises, aliasName: 'exercises__id__session_exercises__exercise_id');
+
+  $$SessionExercisesTableProcessedTableManager get sessionExercisesRefs {
+    final manager = $$SessionExercisesTableTableManager(
+      $_db,
+      $_db.sessionExercises,
+    ).filter((f) => f.exerciseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sessionExercisesRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
@@ -2455,6 +3191,24 @@ class $$ExercisesTableFilterComposer extends Composer<_$PoundDatabase, $Exercise
           $$RoutineExercisesTableFilterComposer(
             $db: $db,
             $table: $db.routineExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> sessionExercisesRefs(Expression<bool> Function($$SessionExercisesTableFilterComposer f) f) {
+    final $$SessionExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.exerciseId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -2563,6 +3317,26 @@ class $$ExercisesTableAnnotationComposer extends Composer<_$PoundDatabase, $Exer
     return f(composer);
   }
 
+  Expression<T> sessionExercisesRefs<T extends Object>(
+    Expression<T> Function($$SessionExercisesTableAnnotationComposer a) f,
+  ) {
+    final $$SessionExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.exerciseId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> sessionSetsRefs<T extends Object>(Expression<T> Function($$SessionSetsTableAnnotationComposer a) f) {
     final $$SessionSetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -2595,7 +3369,7 @@ class $$ExercisesTableTableManager
           $$ExercisesTableUpdateCompanionBuilder,
           (ExerciseRow, $$ExercisesTableReferences),
           ExerciseRow,
-          PrefetchHooks Function({bool routineExercisesRefs, bool sessionSetsRefs})
+          PrefetchHooks Function({bool routineExercisesRefs, bool sessionExercisesRefs, bool sessionSetsRefs})
         > {
   $$ExercisesTableTableManager(_$PoundDatabase db, $ExercisesTable table)
     : super(
@@ -2652,43 +3426,61 @@ class $$ExercisesTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable<$ExercisesTable, ExerciseRow>(table), $$ExercisesTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({routineExercisesRefs = false, sessionSetsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (routineExercisesRefs) db.routineExercises,
-                if (sessionSetsRefs) db.sessionSets,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (routineExercisesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      ExerciseRow,
-                      $ExercisesTable,
-                      RoutineExerciseRow,
-                      $RoutineExercisesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ExercisesTableReferences._routineExercisesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ExercisesTableReferences(db, table, p0).routineExercisesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'exercise_id',
-                      typedResults: items,
-                    ),
-                  if (sessionSetsRefs)
-                    await $_getPrefetchedDataByColumns<ExerciseRow, $ExercisesTable, SetRow, $SessionSetsTable>(
-                      currentTable: table,
-                      referencedTable: $$ExercisesTableReferences._sessionSetsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$ExercisesTableReferences(db, table, p0).sessionSetsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'exercise_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({routineExercisesRefs = false, sessionExercisesRefs = false, sessionSetsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (routineExercisesRefs) db.routineExercises,
+                    if (sessionExercisesRefs) db.sessionExercises,
+                    if (sessionSetsRefs) db.sessionSets,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (routineExercisesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExerciseRow,
+                          $ExercisesTable,
+                          RoutineExerciseRow,
+                          $RoutineExercisesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExercisesTableReferences._routineExercisesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExercisesTableReferences(db, table, p0).routineExercisesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exercise_id',
+                          typedResults: items,
+                        ),
+                      if (sessionExercisesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ExerciseRow,
+                          $ExercisesTable,
+                          SessionExerciseRow,
+                          $SessionExercisesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExercisesTableReferences._sessionExercisesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExercisesTableReferences(db, table, p0).sessionExercisesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exercise_id',
+                          typedResults: items,
+                        ),
+                      if (sessionSetsRefs)
+                        await $_getPrefetchedDataByColumns<ExerciseRow, $ExercisesTable, SetRow, $SessionSetsTable>(
+                          currentTable: table,
+                          referencedTable: $$ExercisesTableReferences._sessionSetsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$ExercisesTableReferences(db, table, p0).sessionSetsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'exercise_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2705,7 +3497,7 @@ typedef $$ExercisesTableProcessedTableManager =
       $$ExercisesTableUpdateCompanionBuilder,
       (ExerciseRow, $$ExercisesTableReferences),
       ExerciseRow,
-      PrefetchHooks Function({bool routineExercisesRefs, bool sessionSetsRefs})
+      PrefetchHooks Function({bool routineExercisesRefs, bool sessionExercisesRefs, bool sessionSetsRefs})
     >;
 typedef $$RoutinesTableCreateCompanionBuilder =
     RoutinesCompanion Function({
@@ -3652,6 +4444,9 @@ typedef $$WorkoutSessionsTableCreateCompanionBuilder =
       required DateTime startedAt,
       Value<DateTime?> finishedAt,
       Value<String?> notes,
+      Value<int?> durationSeconds,
+      Value<double?> totalVolumeKg,
+      Value<int?> setCount,
       Value<int> rowid,
     });
 typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
@@ -3662,6 +4457,9 @@ typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
       Value<DateTime> startedAt,
       Value<DateTime?> finishedAt,
       Value<String?> notes,
+      Value<int?> durationSeconds,
+      Value<double?> totalVolumeKg,
+      Value<int?> setCount,
       Value<int> rowid,
     });
 
@@ -3679,6 +4477,23 @@ final class $$WorkoutSessionsTableReferences
     final item = $_typedResult.readTableOrNull(_routineIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$SessionExercisesTable, List<SessionExerciseRow>> _sessionExercisesRefsTable(
+    _$PoundDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.sessionExercises,
+    aliasName: 'workout_sessions__id__session_exercises__session_id',
+  );
+
+  $$SessionExercisesTableProcessedTableManager get sessionExercisesRefs {
+    final manager = $$SessionExercisesTableTableManager(
+      $_db,
+      $_db.sessionExercises,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sessionExercisesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 
   static MultiTypedResultKey<$SessionSetsTable, List<SetRow>> _sessionSetsRefsTable(_$PoundDatabase db) =>
@@ -3716,6 +4531,15 @@ class $$WorkoutSessionsTableFilterComposer extends Composer<_$PoundDatabase, $Wo
   ColumnFilters<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<int> get durationSeconds =>
+      $composableBuilder(column: $table.durationSeconds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get totalVolumeKg =>
+      $composableBuilder(column: $table.totalVolumeKg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get setCount =>
+      $composableBuilder(column: $table.setCount, builder: (column) => ColumnFilters(column));
+
   $$RoutinesTableFilterComposer get routineId {
     final $$RoutinesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3732,6 +4556,24 @@ class $$WorkoutSessionsTableFilterComposer extends Composer<_$PoundDatabase, $Wo
           ),
     );
     return composer;
+  }
+
+  Expression<bool> sessionExercisesRefs(Expression<bool> Function($$SessionExercisesTableFilterComposer f) f) {
+    final $$SessionExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.sessionId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> sessionSetsRefs(Expression<bool> Function($$SessionSetsTableFilterComposer f) f) {
@@ -3775,6 +4617,15 @@ class $$WorkoutSessionsTableOrderingComposer extends Composer<_$PoundDatabase, $
   ColumnOrderings<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get durationSeconds =>
+      $composableBuilder(column: $table.durationSeconds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get totalVolumeKg =>
+      $composableBuilder(column: $table.totalVolumeKg, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get setCount =>
+      $composableBuilder(column: $table.setCount, builder: (column) => ColumnOrderings(column));
+
   $$RoutinesTableOrderingComposer get routineId {
     final $$RoutinesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3813,6 +4664,14 @@ class $$WorkoutSessionsTableAnnotationComposer extends Composer<_$PoundDatabase,
 
   GeneratedColumn<String> get notes => $composableBuilder(column: $table.notes, builder: (column) => column);
 
+  GeneratedColumn<int> get durationSeconds =>
+      $composableBuilder(column: $table.durationSeconds, builder: (column) => column);
+
+  GeneratedColumn<double> get totalVolumeKg =>
+      $composableBuilder(column: $table.totalVolumeKg, builder: (column) => column);
+
+  GeneratedColumn<int> get setCount => $composableBuilder(column: $table.setCount, builder: (column) => column);
+
   $$RoutinesTableAnnotationComposer get routineId {
     final $$RoutinesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -3829,6 +4688,26 @@ class $$WorkoutSessionsTableAnnotationComposer extends Composer<_$PoundDatabase,
           ),
     );
     return composer;
+  }
+
+  Expression<T> sessionExercisesRefs<T extends Object>(
+    Expression<T> Function($$SessionExercisesTableAnnotationComposer a) f,
+  ) {
+    final $$SessionExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.sessionId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<T> sessionSetsRefs<T extends Object>(Expression<T> Function($$SessionSetsTableAnnotationComposer a) f) {
@@ -3863,7 +4742,7 @@ class $$WorkoutSessionsTableTableManager
           $$WorkoutSessionsTableUpdateCompanionBuilder,
           (SessionRow, $$WorkoutSessionsTableReferences),
           SessionRow,
-          PrefetchHooks Function({bool routineId, bool sessionSetsRefs})
+          PrefetchHooks Function({bool routineId, bool sessionExercisesRefs, bool sessionSetsRefs})
         > {
   $$WorkoutSessionsTableTableManager(_$PoundDatabase db, $WorkoutSessionsTable table)
     : super(
@@ -3881,6 +4760,9 @@ class $$WorkoutSessionsTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<double?> totalVolumeKg = const Value.absent(),
+                Value<int?> setCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkoutSessionsCompanion(
                 id: id,
@@ -3889,6 +4771,9 @@ class $$WorkoutSessionsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 notes: notes,
+                durationSeconds: durationSeconds,
+                totalVolumeKg: totalVolumeKg,
+                setCount: setCount,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3899,6 +4784,9 @@ class $$WorkoutSessionsTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<int?> durationSeconds = const Value.absent(),
+                Value<double?> totalVolumeKg = const Value.absent(),
+                Value<int?> setCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkoutSessionsCompanion.insert(
                 id: id,
@@ -3907,6 +4795,9 @@ class $$WorkoutSessionsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 notes: notes,
+                durationSeconds: durationSeconds,
+                totalVolumeKg: totalVolumeKg,
+                setCount: setCount,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3917,10 +4808,13 @@ class $$WorkoutSessionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({routineId = false, sessionSetsRefs = false}) {
+          prefetchHooksCallback: ({routineId = false, sessionExercisesRefs = false, sessionSetsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (sessionSetsRefs) db.sessionSets],
+              explicitlyWatchedTables: [
+                if (sessionExercisesRefs) db.sessionExercises,
+                if (sessionSetsRefs) db.sessionSets,
+              ],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -3952,6 +4846,21 @@ class $$WorkoutSessionsTableTableManager
                   },
               getPrefetchedDataCallback: (items) async {
                 return [
+                  if (sessionExercisesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SessionRow,
+                      $WorkoutSessionsTable,
+                      SessionExerciseRow,
+                      $SessionExercisesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$WorkoutSessionsTableReferences._sessionExercisesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$WorkoutSessionsTableReferences(db, table, p0).sessionExercisesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'session_id',
+                      typedResults: items,
+                    ),
                   if (sessionSetsRefs)
                     await $_getPrefetchedDataByColumns<SessionRow, $WorkoutSessionsTable, SetRow, $SessionSetsTable>(
                       currentTable: table,
@@ -3981,14 +4890,477 @@ typedef $$WorkoutSessionsTableProcessedTableManager =
       $$WorkoutSessionsTableUpdateCompanionBuilder,
       (SessionRow, $$WorkoutSessionsTableReferences),
       SessionRow,
-      PrefetchHooks Function({bool routineId, bool sessionSetsRefs})
+      PrefetchHooks Function({bool routineId, bool sessionExercisesRefs, bool sessionSetsRefs})
+    >;
+typedef $$SessionExercisesTableCreateCompanionBuilder =
+    SessionExercisesCompanion Function({
+      required String id,
+      required String sessionId,
+      required String exerciseId,
+      required int position,
+      Value<int> restSeconds,
+      Value<int?> targetSets,
+      Value<int?> targetReps,
+      Value<double?> targetWeightKg,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$SessionExercisesTableUpdateCompanionBuilder =
+    SessionExercisesCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<String> exerciseId,
+      Value<int> position,
+      Value<int> restSeconds,
+      Value<int?> targetSets,
+      Value<int?> targetReps,
+      Value<double?> targetWeightKg,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$SessionExercisesTableReferences
+    extends BaseReferences<_$PoundDatabase, $SessionExercisesTable, SessionExerciseRow> {
+  $$SessionExercisesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WorkoutSessionsTable _sessionIdTable(_$PoundDatabase db) =>
+      db.workoutSessions.createAlias('session_exercises__session_id__workout_sessions__id');
+
+  $$WorkoutSessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<String>('session_id')!;
+
+    final manager = $$WorkoutSessionsTableTableManager(
+      $_db,
+      $_db.workoutSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $ExercisesTable _exerciseIdTable(_$PoundDatabase db) =>
+      db.exercises.createAlias('session_exercises__exercise_id__exercises__id');
+
+  $$ExercisesTableProcessedTableManager get exerciseId {
+    final $_column = $_itemColumn<String>('exercise_id')!;
+
+    final manager = $$ExercisesTableTableManager($_db, $_db.exercises).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_exerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$SessionSetsTable, List<SetRow>> _sessionSetsRefsTable(_$PoundDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.sessionSets,
+        aliasName: 'session_exercises__id__session_sets__session_exercise_id',
+      );
+
+  $$SessionSetsTableProcessedTableManager get sessionSetsRefs {
+    final manager = $$SessionSetsTableTableManager(
+      $_db,
+      $_db.sessionSets,
+    ).filter((f) => f.sessionExerciseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sessionSetsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$SessionExercisesTableFilterComposer extends Composer<_$PoundDatabase, $SessionExercisesTable> {
+  $$SessionExercisesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get restSeconds =>
+      $composableBuilder(column: $table.restSeconds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get targetSets =>
+      $composableBuilder(column: $table.targetSets, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get targetReps =>
+      $composableBuilder(column: $table.targetReps, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get targetWeightKg =>
+      $composableBuilder(column: $table.targetWeightKg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  $$WorkoutSessionsTableFilterComposer get sessionId {
+    final $$WorkoutSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExercisesTableFilterComposer get exerciseId {
+    final $$ExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> sessionSetsRefs(Expression<bool> Function($$SessionSetsTableFilterComposer f) f) {
+    final $$SessionSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionSets,
+      getReferencedColumn: (t) => t.sessionExerciseId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.sessionSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SessionExercisesTableOrderingComposer extends Composer<_$PoundDatabase, $SessionExercisesTable> {
+  $$SessionExercisesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get restSeconds =>
+      $composableBuilder(column: $table.restSeconds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetSets =>
+      $composableBuilder(column: $table.targetSets, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get targetReps =>
+      $composableBuilder(column: $table.targetReps, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get targetWeightKg =>
+      $composableBuilder(column: $table.targetWeightKg, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  $$WorkoutSessionsTableOrderingComposer get sessionId {
+    final $$WorkoutSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExercisesTableOrderingComposer get exerciseId {
+    final $$ExercisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExercisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SessionExercisesTableAnnotationComposer extends Composer<_$PoundDatabase, $SessionExercisesTable> {
+  $$SessionExercisesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get restSeconds => $composableBuilder(column: $table.restSeconds, builder: (column) => column);
+
+  GeneratedColumn<int> get targetSets => $composableBuilder(column: $table.targetSets, builder: (column) => column);
+
+  GeneratedColumn<int> get targetReps => $composableBuilder(column: $table.targetReps, builder: (column) => column);
+
+  GeneratedColumn<double> get targetWeightKg =>
+      $composableBuilder(column: $table.targetWeightKg, builder: (column) => column);
+
+  GeneratedColumn<String> get notes => $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$WorkoutSessionsTableAnnotationComposer get sessionId {
+    final $$WorkoutSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.workoutSessions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.workoutSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ExercisesTableAnnotationComposer get exerciseId {
+    final $$ExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.exerciseId,
+      referencedTable: $db.exercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$ExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.exercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> sessionSetsRefs<T extends Object>(Expression<T> Function($$SessionSetsTableAnnotationComposer a) f) {
+    final $$SessionSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sessionSets,
+      getReferencedColumn: (t) => t.sessionExerciseId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sessionSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SessionExercisesTableTableManager
+    extends
+        RootTableManager<
+          _$PoundDatabase,
+          $SessionExercisesTable,
+          SessionExerciseRow,
+          $$SessionExercisesTableFilterComposer,
+          $$SessionExercisesTableOrderingComposer,
+          $$SessionExercisesTableAnnotationComposer,
+          $$SessionExercisesTableCreateCompanionBuilder,
+          $$SessionExercisesTableUpdateCompanionBuilder,
+          (SessionExerciseRow, $$SessionExercisesTableReferences),
+          SessionExerciseRow,
+          PrefetchHooks Function({bool sessionId, bool exerciseId, bool sessionSetsRefs})
+        > {
+  $$SessionExercisesTableTableManager(_$PoundDatabase db, $SessionExercisesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$SessionExercisesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SessionExercisesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SessionExercisesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String> exerciseId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> restSeconds = const Value.absent(),
+                Value<int?> targetSets = const Value.absent(),
+                Value<int?> targetReps = const Value.absent(),
+                Value<double?> targetWeightKg = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionExercisesCompanion(
+                id: id,
+                sessionId: sessionId,
+                exerciseId: exerciseId,
+                position: position,
+                restSeconds: restSeconds,
+                targetSets: targetSets,
+                targetReps: targetReps,
+                targetWeightKg: targetWeightKg,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                required String exerciseId,
+                required int position,
+                Value<int> restSeconds = const Value.absent(),
+                Value<int?> targetSets = const Value.absent(),
+                Value<int?> targetReps = const Value.absent(),
+                Value<double?> targetWeightKg = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SessionExercisesCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                exerciseId: exerciseId,
+                position: position,
+                restSeconds: restSeconds,
+                targetSets: targetSets,
+                targetReps: targetReps,
+                targetWeightKg: targetWeightKg,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SessionExercisesTable, SessionExerciseRow>(table),
+                  $$SessionExercisesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false, exerciseId = false, sessionSetsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (sessionSetsRefs) db.sessionSets],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionId,
+                                referencedTable: $$SessionExercisesTableReferences._sessionIdTable(db),
+                                referencedColumn: $$SessionExercisesTableReferences._sessionIdTable(db).id,
+                              )
+                              as T;
+                    }
+                    if (exerciseId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.exerciseId,
+                                referencedTable: $$SessionExercisesTableReferences._exerciseIdTable(db),
+                                referencedColumn: $$SessionExercisesTableReferences._exerciseIdTable(db).id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (sessionSetsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SessionExerciseRow,
+                      $SessionExercisesTable,
+                      SetRow,
+                      $SessionSetsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SessionExercisesTableReferences._sessionSetsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$SessionExercisesTableReferences(db, table, p0).sessionSetsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'session_exercise_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SessionExercisesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$PoundDatabase,
+      $SessionExercisesTable,
+      SessionExerciseRow,
+      $$SessionExercisesTableFilterComposer,
+      $$SessionExercisesTableOrderingComposer,
+      $$SessionExercisesTableAnnotationComposer,
+      $$SessionExercisesTableCreateCompanionBuilder,
+      $$SessionExercisesTableUpdateCompanionBuilder,
+      (SessionExerciseRow, $$SessionExercisesTableReferences),
+      SessionExerciseRow,
+      PrefetchHooks Function({bool sessionId, bool exerciseId, bool sessionSetsRefs})
     >;
 typedef $$SessionSetsTableCreateCompanionBuilder =
     SessionSetsCompanion Function({
       required String id,
+      required String sessionExerciseId,
       required String sessionId,
       required String exerciseId,
       required int setIndex,
+      Value<SetKind> kind,
       Value<double> weightKg,
       Value<int> reps,
       Value<bool> completed,
@@ -3998,9 +5370,11 @@ typedef $$SessionSetsTableCreateCompanionBuilder =
 typedef $$SessionSetsTableUpdateCompanionBuilder =
     SessionSetsCompanion Function({
       Value<String> id,
+      Value<String> sessionExerciseId,
       Value<String> sessionId,
       Value<String> exerciseId,
       Value<int> setIndex,
+      Value<SetKind> kind,
       Value<double> weightKg,
       Value<int> reps,
       Value<bool> completed,
@@ -4010,6 +5384,21 @@ typedef $$SessionSetsTableUpdateCompanionBuilder =
 
 final class $$SessionSetsTableReferences extends BaseReferences<_$PoundDatabase, $SessionSetsTable, SetRow> {
   $$SessionSetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $SessionExercisesTable _sessionExerciseIdTable(_$PoundDatabase db) =>
+      db.sessionExercises.createAlias('session_sets__session_exercise_id__session_exercises__id');
+
+  $$SessionExercisesTableProcessedTableManager get sessionExerciseId {
+    final $_column = $_itemColumn<String>('session_exercise_id')!;
+
+    final manager = $$SessionExercisesTableTableManager(
+      $_db,
+      $_db.sessionExercises,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionExerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
 
   static $WorkoutSessionsTable _sessionIdTable(_$PoundDatabase db) =>
       db.workoutSessions.createAlias('session_sets__session_id__workout_sessions__id');
@@ -4052,6 +5441,9 @@ class $$SessionSetsTableFilterComposer extends Composer<_$PoundDatabase, $Sessio
   ColumnFilters<int> get setIndex =>
       $composableBuilder(column: $table.setIndex, builder: (column) => ColumnFilters(column));
 
+  ColumnWithTypeConverterFilters<SetKind, SetKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnWithTypeConverterFilters(column));
+
   ColumnFilters<double> get weightKg =>
       $composableBuilder(column: $table.weightKg, builder: (column) => ColumnFilters(column));
 
@@ -4062,6 +5454,24 @@ class $$SessionSetsTableFilterComposer extends Composer<_$PoundDatabase, $Sessio
 
   ColumnFilters<DateTime> get completedAt =>
       $composableBuilder(column: $table.completedAt, builder: (column) => ColumnFilters(column));
+
+  $$SessionExercisesTableFilterComposer get sessionExerciseId {
+    final $$SessionExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionExerciseId,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   $$WorkoutSessionsTableFilterComposer get sessionId {
     final $$WorkoutSessionsTableFilterComposer composer = $composerBuilder(
@@ -4113,6 +5523,9 @@ class $$SessionSetsTableOrderingComposer extends Composer<_$PoundDatabase, $Sess
   ColumnOrderings<int> get setIndex =>
       $composableBuilder(column: $table.setIndex, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<double> get weightKg =>
       $composableBuilder(column: $table.weightKg, builder: (column) => ColumnOrderings(column));
 
@@ -4124,6 +5537,24 @@ class $$SessionSetsTableOrderingComposer extends Composer<_$PoundDatabase, $Sess
 
   ColumnOrderings<DateTime> get completedAt =>
       $composableBuilder(column: $table.completedAt, builder: (column) => ColumnOrderings(column));
+
+  $$SessionExercisesTableOrderingComposer get sessionExerciseId {
+    final $$SessionExercisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionExerciseId,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   $$WorkoutSessionsTableOrderingComposer get sessionId {
     final $$WorkoutSessionsTableOrderingComposer composer = $composerBuilder(
@@ -4174,6 +5605,9 @@ class $$SessionSetsTableAnnotationComposer extends Composer<_$PoundDatabase, $Se
 
   GeneratedColumn<int> get setIndex => $composableBuilder(column: $table.setIndex, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<SetKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<double> get weightKg => $composableBuilder(column: $table.weightKg, builder: (column) => column);
 
   GeneratedColumn<int> get reps => $composableBuilder(column: $table.reps, builder: (column) => column);
@@ -4182,6 +5616,24 @@ class $$SessionSetsTableAnnotationComposer extends Composer<_$PoundDatabase, $Se
 
   GeneratedColumn<DateTime> get completedAt =>
       $composableBuilder(column: $table.completedAt, builder: (column) => column);
+
+  $$SessionExercisesTableAnnotationComposer get sessionExerciseId {
+    final $$SessionExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionExerciseId,
+      referencedTable: $db.sessionExercises,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$SessionExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sessionExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   $$WorkoutSessionsTableAnnotationComposer get sessionId {
     final $$WorkoutSessionsTableAnnotationComposer composer = $composerBuilder(
@@ -4233,7 +5685,7 @@ class $$SessionSetsTableTableManager
           $$SessionSetsTableUpdateCompanionBuilder,
           (SetRow, $$SessionSetsTableReferences),
           SetRow,
-          PrefetchHooks Function({bool sessionId, bool exerciseId})
+          PrefetchHooks Function({bool sessionExerciseId, bool sessionId, bool exerciseId})
         > {
   $$SessionSetsTableTableManager(_$PoundDatabase db, $SessionSetsTable table)
     : super(
@@ -4246,9 +5698,11 @@ class $$SessionSetsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> sessionExerciseId = const Value.absent(),
                 Value<String> sessionId = const Value.absent(),
                 Value<String> exerciseId = const Value.absent(),
                 Value<int> setIndex = const Value.absent(),
+                Value<SetKind> kind = const Value.absent(),
                 Value<double> weightKg = const Value.absent(),
                 Value<int> reps = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
@@ -4256,9 +5710,11 @@ class $$SessionSetsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SessionSetsCompanion(
                 id: id,
+                sessionExerciseId: sessionExerciseId,
                 sessionId: sessionId,
                 exerciseId: exerciseId,
                 setIndex: setIndex,
+                kind: kind,
                 weightKg: weightKg,
                 reps: reps,
                 completed: completed,
@@ -4268,9 +5724,11 @@ class $$SessionSetsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                required String sessionExerciseId,
                 required String sessionId,
                 required String exerciseId,
                 required int setIndex,
+                Value<SetKind> kind = const Value.absent(),
                 Value<double> weightKg = const Value.absent(),
                 Value<int> reps = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
@@ -4278,9 +5736,11 @@ class $$SessionSetsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SessionSetsCompanion.insert(
                 id: id,
+                sessionExerciseId: sessionExerciseId,
                 sessionId: sessionId,
                 exerciseId: exerciseId,
                 setIndex: setIndex,
+                kind: kind,
                 weightKg: weightKg,
                 reps: reps,
                 completed: completed,
@@ -4290,7 +5750,7 @@ class $$SessionSetsTableTableManager
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable<$SessionSetsTable, SetRow>(table), $$SessionSetsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({sessionId = false, exerciseId = false}) {
+          prefetchHooksCallback: ({sessionExerciseId = false, sessionId = false, exerciseId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -4310,6 +5770,16 @@ class $$SessionSetsTableTableManager
                       dynamic
                     >
                   >(state) {
+                    if (sessionExerciseId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sessionExerciseId,
+                                referencedTable: $$SessionSetsTableReferences._sessionExerciseIdTable(db),
+                                referencedColumn: $$SessionSetsTableReferences._sessionExerciseIdTable(db).id,
+                              )
+                              as T;
+                    }
                     if (sessionId) {
                       state =
                           state.withJoin(
@@ -4354,7 +5824,7 @@ typedef $$SessionSetsTableProcessedTableManager =
       $$SessionSetsTableUpdateCompanionBuilder,
       (SetRow, $$SessionSetsTableReferences),
       SetRow,
-      PrefetchHooks Function({bool sessionId, bool exerciseId})
+      PrefetchHooks Function({bool sessionExerciseId, bool sessionId, bool exerciseId})
     >;
 typedef $$SettingsTableCreateCompanionBuilder =
     SettingsCompanion Function({required String key, required String value, Value<int> rowid});
@@ -4473,6 +5943,8 @@ class $PoundDatabaseManager {
   $$WeekPlanTableTableManager get weekPlan => $$WeekPlanTableTableManager(_db, _db.weekPlan);
   $$WorkoutSessionsTableTableManager get workoutSessions =>
       $$WorkoutSessionsTableTableManager(_db, _db.workoutSessions);
+  $$SessionExercisesTableTableManager get sessionExercises =>
+      $$SessionExercisesTableTableManager(_db, _db.sessionExercises);
   $$SessionSetsTableTableManager get sessionSets => $$SessionSetsTableTableManager(_db, _db.sessionSets);
   $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
 }

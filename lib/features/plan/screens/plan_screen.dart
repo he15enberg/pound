@@ -9,6 +9,7 @@ import '../../../common/widgets/p_section_card.dart';
 import '../../../common/widgets/text/p_section_heading.dart';
 import '../../../core/theme/p_tokens.dart';
 import '../../../utils/helpers/helper_functions.dart';
+import '../../workout/controllers/workout_controller.dart';
 import '../controllers/plan_controller.dart';
 import '../widgets/plan_day_row.dart';
 import '../widgets/routine_card.dart';
@@ -65,7 +66,12 @@ class PlanScreen extends StatelessWidget {
               for (final r in routines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: PSpacing.sm),
-                  child: RoutineCard(routine: r, days: c.daysFor(r.id), onTap: () => c.editRoutine(r.id)),
+                  child: RoutineCard(
+                    routine: r,
+                    days: c.daysFor(r.id),
+                    onTap: () => c.editRoutine(r.id),
+                    onStart: () => WorkoutController.instance.start(routineId: r.id),
+                  ),
                 ),
           ],
         );

@@ -36,6 +36,19 @@ class Formatters {
     return '$s ${unit.name}';
   }
 
+  /// Volume split for big numbers with a small unit: ("12.4k", "kg").
+  static (String, String) volumeParts(double kg, WeightUnit unit) {
+    final v = toUnit(kg, unit);
+    final s = v >= 1000 ? '${_trim((v / 100).round() / 10)}k' : _trim(v.roundToDouble());
+    return (s, unit.name);
+  }
+
+  /// Duration split for stat tiles: under an hour ("45", "min"), otherwise ("1:10", "h").
+  static (String, String) durationParts(Duration d) {
+    if (d.inMinutes < 60) return ('${d.inMinutes}', 'min');
+    return ('${d.inHours}:${(d.inMinutes % 60).toString().padLeft(2, '0')}', 'h');
+  }
+
   /// 95 s -> "1:35"; 3725 s -> "1:02:05".
   static String clock(int seconds) {
     final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;

@@ -20,10 +20,10 @@ import '../widgets/exercise_list_tile.dart';
 class ExercisePickerScreen extends StatelessWidget {
   const ExercisePickerScreen({super.key});
 
-  static Future<List<String>?> open({Set<String> alreadyAdded = const {}}) => Get.to<List<String>>(
+  static Future<List<String>?> open({Set<String> alreadyAdded = const {}, bool single = false}) => Get.to<List<String>>(
     () => const ExercisePickerScreen(),
     binding: BindingsBuilder(() {
-      Get.put(ExercisePickerController(alreadyAdded: alreadyAdded));
+      Get.put(ExercisePickerController(alreadyAdded: alreadyAdded, single: single));
     }),
     preventDuplicates: false,
   )!;
@@ -33,7 +33,7 @@ class ExercisePickerScreen extends StatelessWidget {
     final c = ExercisePickerController.instance;
     final p = context.p;
     return Scaffold(
-      appBar: const PAppBar(title: 'Add exercises', showBack: true),
+      appBar: PAppBar(title: c.single ? 'Choose exercise' : 'Add exercises', showBack: true),
       body: Column(
         children: [
           Padding(
@@ -91,19 +91,21 @@ class ExercisePickerScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(PSpacing.page, PSpacing.sm, PSpacing.page, PSpacing.md),
-          child: Obx(() {
-            final n = c.selected.length;
-            return PButton(
-              label: n == 0 ? 'Select exercises' : 'Add $n exercise${n == 1 ? '' : 's'}',
-              expand: true,
-              onPressed: n == 0 ? null : c.done,
-            );
-          }),
-        ),
-      ),
+      bottomNavigationBar: c.single
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(PSpacing.page, PSpacing.sm, PSpacing.page, PSpacing.md),
+                child: Obx(() {
+                  final n = c.selected.length;
+                  return PButton(
+                    label: n == 0 ? 'Select exercises' : 'Add $n exercise${n == 1 ? '' : 's'}',
+                    expand: true,
+                    onPressed: n == 0 ? null : c.done,
+                  );
+                }),
+              ),
+            ),
     );
   }
 }

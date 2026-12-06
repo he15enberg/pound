@@ -45,7 +45,7 @@ class PlanDayRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(width: 2, height: 34, color: r == null ? p.border : p.text),
+              Container(width: 2, height: 34, color: day.done ? p.done : (r == null ? p.border : p.text)),
               const SizedBox(width: PSpacing.md),
               Expanded(
                 child: Column(
@@ -67,7 +67,16 @@ class PlanDayRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (day.isToday) ...[const PTag('Today', solid: true), const SizedBox(width: PSpacing.sm)],
+              if (day.done) ...[
+                PTag('Done', color: p.done),
+                const SizedBox(width: PSpacing.sm),
+              ] else if (day.missed) ...[
+                PTag('Missed', color: p.danger),
+                const SizedBox(width: PSpacing.sm),
+              ] else if (day.isToday) ...[
+                const PTag('Today', solid: true),
+                const SizedBox(width: PSpacing.sm),
+              ],
               Icon(Iconsax.arrow_right_3, size: 16, color: p.textFaint),
             ],
           ),

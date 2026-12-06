@@ -20,7 +20,7 @@ abstract final class AppBootstrap {
       ..put(ExerciseRepository(db), permanent: true)
       ..put(RoutineRepository(db), permanent: true)
       ..put(PlanRepository(db), permanent: true)
-      ..put(SessionRepository(db), permanent: true);
+      ..put(SessionRepository(db, Get.find<ExerciseRepository>()), permanent: true);
     final settings = await SettingsService(SettingsRepository(db)).load();
     Get.put(settings, permanent: true);
   }

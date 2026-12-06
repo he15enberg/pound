@@ -83,6 +83,78 @@ abstract final class PDialogs {
     );
   }
 
+  /// Asks for a line of text. Returns null when cancelled; '' when cleared.
+  static Future<String?> text({required String title, String? initial, String hint = '', int maxLength = 200}) {
+    final c = TextEditingController(text: initial ?? '');
+    void submit() => Get.back(result: c.text.trim());
+    return Get.dialog<String>(
+      AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLength: maxLength,
+          minLines: 1,
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(hintText: hint, counterText: ''),
+          onSubmitted: (_) => submit(),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(PSpacing.xxl, 0, PSpacing.xxl, PSpacing.xl),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: PButton(label: 'Cancel', kind: PButtonKind.secondary, onPressed: () => Get.back()),
+              ),
+              const SizedBox(width: PSpacing.sm),
+              Expanded(
+                child: PButton(label: 'Save', onPressed: submit),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Several choices as stacked buttons; returns the chosen value, or null when dismissed.
+  static Future<T?> choose<T>({
+    required String title,
+    String? message,
+    required List<({String label, T value, PButtonKind kind})> options,
+  }) => sheet<T>(
+    SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(PSpacing.page, 0, PSpacing.page, PSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(Get.context!).textTheme.headlineSmall),
+            if (message != null) ...[
+              const SizedBox(height: PSpacing.sm),
+              Text(
+                message,
+                style: Theme.of(Get.context!).textTheme.bodyMedium!.copyWith(color: Get.context!.p.textMuted),
+              ),
+            ],
+            const SizedBox(height: PSpacing.xl),
+            for (final o in options) ...[
+              PButton(
+                label: o.label,
+                kind: o.kind,
+                expand: true,
+                onPressed: () => Get.back(result: o.value),
+              ),
+              const SizedBox(height: PSpacing.sm),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+
   /// Modal bottom sheet sized to its content (scrollable when tall).
   static Future<T?> sheet<T>(Widget child) => showModalBottomSheet<T>(
     context: Get.context!,

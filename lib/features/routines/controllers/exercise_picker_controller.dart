@@ -7,7 +7,10 @@ import '../../../data/repositories/exercise_repository.dart';
 
 /// Search and filter the exercise library; pick several in order.
 class ExercisePickerController extends GetxController {
-  ExercisePickerController({this.alreadyAdded = const {}});
+  ExercisePickerController({this.alreadyAdded = const {}, this.single = false});
+
+  /// Pick one: tapping an exercise returns it straight away (used for "swap").
+  final bool single;
 
   static ExercisePickerController get instance => Get.find();
 
@@ -57,6 +60,7 @@ class ExercisePickerController extends GetxController {
 
   void toggle(String id) {
     if (alreadyAdded.contains(id)) return;
+    if (single) return Get.back(result: [id]);
     selected.contains(id) ? selected.remove(id) : selected.add(id);
   }
 

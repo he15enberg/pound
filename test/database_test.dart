@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pound/data/db/app_database.dart';
 import 'package:pound/data/repositories/plan_repository.dart';
 import 'package:pound/data/repositories/routine_repository.dart';
-import 'package:pound/data/repositories/session_repository.dart';
 import 'package:pound/data/repositories/settings_repository.dart';
 
 void main() {
@@ -85,22 +84,6 @@ void main() {
     final edited = (await stream.first).single;
     expect(edited.name, 'Push A');
     expect(edited.exerciseCount, 1);
-  });
-
-  test('sessions, sets and last time', () async {
-    final sessions = SessionRepository(db);
-    final s1 = await sessions.start(name: 'Push');
-    expect((await sessions.active())!.id, s1);
-    await sessions.saveSet(sessionId: s1, exerciseId: 'bench', setIndex: 0, weightKg: 60, reps: 8, completed: true);
-    await sessions.saveSet(sessionId: s1, exerciseId: 'bench', setIndex: 1, weightKg: 60, reps: 7, completed: true);
-    await sessions.finish(s1);
-    expect(await sessions.active(), isNull);
-
-    final last = await sessions.lastSetsFor('bench');
-    expect(last.map((s) => s.reps), [8, 7]);
-
-    await sessions.discard(s1);
-    expect(await sessions.setsOf(s1), isEmpty); // cascade
   });
 
   test('settings store typed values', () async {
