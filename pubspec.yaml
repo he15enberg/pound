@@ -1,5 +1,5 @@
 name: pound
-description: "Open-source workout tracker with 2D/3D muscle visualization."
+description: "Pound: plan a weekly workout routine and track it. On-device, open source."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -11,28 +11,37 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-
-  # State management (controllers/screens pattern, matches ../koin)
+  # State management, routing, DI (same pattern as ../koin)
   get: ^4.7.2
 
-  # Local persistence
-  sqflite: ^2.3.3+1
+  # Local database (drift on SQLite, same stack as ../koin)
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  sqlite3: ^3.9.2
   path: ^1.9.0
   path_provider: ^2.1.5
   uuid: ^4.5.1
 
+  # UI helpers
+  iconsax: ^0.0.8
+  shimmer: ^3.0.0
+  cupertino_icons: ^1.0.8
+
+  # Utils
+  intl: ^0.20.2
+  logger: ^2.6.0
+  url_launcher: ^6.3.2
+
   # 2D/3D muscle visualizer embed (built from ../web)
   webview_flutter: ^4.10.0
-
-  intl: ^0.20.2
-  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true
