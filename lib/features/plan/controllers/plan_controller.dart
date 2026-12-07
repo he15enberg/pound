@@ -117,6 +117,20 @@ class PlanController extends GetxController {
 
   PlanDay get today => days[DateTime.now().weekday - 1];
 
+  /// Plan screen tab: 0 = Week, 1 = Routines.
+  final tab = 0.obs;
+
+  /// Planned days that are done this week.
+  int get doneCount => days.where((d) => d.routine != null && d.done).length;
+
+  /// The next planned day from today on that isn't done yet.
+  PlanDay? get nextUp {
+    for (final d in days) {
+      if (d.routine != null && !d.done && !d.isPast) return d;
+    }
+    return null;
+  }
+
   int get plannedCount => days.where((d) => d.routine != null).length;
 
   /// Weekdays a routine is planned on.
@@ -145,7 +159,8 @@ class PlanController extends GetxController {
 
   /// Creates the program's routines and puts them on their weekdays (other days become rest).
   /// Existing routines are kept; only the weekly plan is replaced.
-  Future<void> applyProgram(Program program) async {
+  /// Returns true when it was applied.
+  Future<bool> applyProgram(Program program) async {
     final ok = await PDialogs.confirm(
       title: 'Use ${program.name}?',
       message:
@@ -154,9 +169,10 @@ class PlanController extends GetxController {
       confirmLabel: 'Use program',
       icon: Iconsax.calendar_tick,
     );
-    if (!ok) return;
+    if (!ok) return false;
     await applyProgramNow(program);
     PLoaders.success(title: 'Program added', message: 'Your week is planned');
+    return true;
   }
 
   /// [applyProgram] without asking (tests).
